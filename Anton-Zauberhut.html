@@ -1,0 +1,1544 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Zauberhafte Weihnachten, Anton</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,500;0,600;0,700;0,800;1,700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: Weltraum oben, Ozean unten (wie die Wonderworld-Tour: vom Kosmos bis in die Tiefsee), Weihnachten als Schmuck. Nachthimmel, ein Zauberhut zum Antippen, dann der Gutschein (Bild links, Text rechts; auf dem Handy untereinander) mit der Zauberschule darunter. */
+:root {
+  --night: #050B24;
+  --indigo: #0A1450;
+  --violet: #3A4AA8;
+  --gold: #FFC857;
+  --red: #E63946;
+  --holly: #2FA66A;
+  --snow: #F4F8FF;
+  --mist: #C9D4FF;
+  --f-display: 'Exo 2', 'Trebuchet MS', 'Segoe UI', sans-serif;
+  --aqua: #2BE3D0;
+  --nebula: #7A4CE0;
+  --f-body: 'Nunito', 'Segoe UI', Helvetica, Arial, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  background: linear-gradient(180deg, #050B24 0%, #0A1450 28%, #0B2A66 52%, #06404F 78%, #032A36 100%);
+  background-color: var(--night);
+  color: var(--snow);
+  font-family: var(--f-body);
+  font-size: 17px;
+  line-height: 1.45;
+  padding-inline: 16px;
+  padding-block: 24px;
+}
+body::before {
+  content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background:
+    radial-gradient(ellipse 60% 40% at 12% 8%, rgba(122,76,224,.38), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 92% 28%, rgba(43,227,208,.20), transparent 70%);
+}
+button { font-family: inherit; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
+
+/* ---------- Intro: Zauberhut ---------- */
+.stage { max-width: 1040px; margin-inline: auto; position: relative; z-index: 1; }
+.intro {
+  min-height: calc(100dvh - 48px);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 22px; text-align: center;
+  transition: opacity .5s ease;
+}
+.chip { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); min-height: 22px; }
+.intro h1 { margin: 0; font-family: var(--f-display); font-size: clamp(36px, 9vw, 64px); font-weight: 800; line-height: 1.05; text-wrap: balance; text-shadow: 0 0 26px rgba(43,227,208,.5); }
+.intro .sub { margin: 8px 0 0; font-size: 20px; color: var(--mist); }
+.magic { position: relative; width: min(380px, 86vw); margin-top: 90px; }
+.magic__card {
+  position: absolute; left: 27%; width: 46%; top: 44%; height: 44%;
+  background: var(--indigo); border: 3px solid var(--gold); border-radius: 6px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  transition: transform 1.1s cubic-bezier(.25,.8,.25,1); z-index: 1;
+}
+.magic__card b { font-family: var(--f-display); font-size: 12px; letter-spacing: .22em; color: var(--gold); }
+.magic__card span { font-family: var(--f-display); font-size: clamp(22px, 6vw, 30px); font-weight: 700; }
+.magic.done .magic__card { transform: translateY(-120%) scale(1.12) rotate(-3deg); }
+.hatbtn {
+  appearance: none; border: 0; background: none; padding: 0; margin: 0; cursor: pointer; display: block; width: 100%;
+  position: relative; z-index: 2; -webkit-tap-highlight-color: transparent;
+}
+.hatbtn svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 0 20px rgba(43,227,208,.45)); }
+.hatbtn.wig svg { animation: wig .45s ease; transform-origin: 50% 90%; }
+@keyframes wig { 0% { transform: rotate(0); } 25% { transform: rotate(-5deg) scale(1.03); } 60% { transform: rotate(4deg) scale(1.03); } 100% { transform: rotate(0); } }
+.stars { display: flex; gap: 12px; justify-content: center; margin-top: 8px; }
+.stars svg { width: 34px; height: 34px; fill: none; stroke: var(--gold); stroke-width: 2; stroke-linejoin: round; transition: fill .3s, transform .3s; }
+.stars svg.on { fill: var(--gold); transform: scale(1.18); }
+.hint { margin: 0; font-size: 19px; color: var(--mist); min-height: 28px; }
+
+/* ---------- Gutschein ---------- */
+.voucher {
+  background: var(--indigo); border-radius: 6px; overflow: hidden; border: 1px solid rgba(43,227,208,.35); box-shadow: 0 0 40px rgba(43,227,208,.12);
+  display: grid; grid-template-columns: minmax(0, 1fr);
+  opacity: 0; transform: translateY(18px) scale(.985);
+  transition: opacity .8s ease, transform .8s cubic-bezier(.2,.7,.2,1);
+}
+.voucher.in { opacity: 1; transform: none; }
+.art { position: relative; min-height: 380px; background: #06404F; }
+.art svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.art__ground { display: none; }
+.body {
+  padding: clamp(24px, 5vw, 52px); display: flex; flex-direction: column; gap: 28px; min-width: 0;
+  /* Schuppenmuster */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='24'%3E%3Cg fill='none' stroke='%232BE3D0' stroke-opacity='.09' stroke-width='1.2'%3E%3Cpath d='M0 12a18 12 0 0 1 36 0'/%3E%3Cpath d='M-18 24a18 12 0 0 1 36 0'/%3E%3Cpath d='M18 24a18 12 0 0 1 36 0'/%3E%3C/g%3E%3C/svg%3E");
+}
+.top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.kicker { margin: 0; font-family: var(--f-display); font-size: 18px; font-weight: 700; letter-spacing: .32em; color: var(--aqua); }
+.seal {
+  flex-shrink: 0; width: 84px; height: 84px; border-radius: 50%; background: var(--gold);
+  display: flex; align-items: center; justify-content: center; transform: rotate(8deg);
+}
+.seal svg { width: 50px; height: 50px; }
+.name small { display: block; font-size: 24px; color: var(--mist); }
+.name h2 { margin: 0; font-family: var(--f-display); font-size: clamp(60px, 13vw, 100px); font-weight: 800; line-height: 1; letter-spacing: -0.01em; }
+.name p { margin: 8px 0 0; font-family: var(--f-display); font-size: clamp(22px, 4vw, 30px); font-weight: 600; color: var(--gold); }
+.what { display: flex; flex-direction: column; gap: 6px; }
+.what .tag { margin: 0; font-size: 14px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--mist); }
+.what h3 { margin: 0; font-family: var(--f-display); font-size: clamp(26px, 4.4vw, 36px); font-weight: 700; line-height: 1.15; text-wrap: balance; }
+.what h3 em { font-style: normal; color: var(--snow); background: linear-gradient(90deg, #7E1520, #B3202D); border: 1.5px solid var(--gold); padding: 0 .3em; border-radius: 4px; white-space: nowrap; }
+.what .wonder {
+  margin: 10px 0 0; font-family: var(--f-display); font-size: clamp(26px, 7.6vw, 64px); font-weight: 800; letter-spacing: .02em; line-height: 1.1; padding-right: .12em; white-space: nowrap;
+  background: linear-gradient(90deg, #2BE3D0, #9B7BFF 55%, #FFC857); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 14px rgba(43,227,208,.4));
+}
+.what .show { margin: 0; font-family: var(--f-display); font-size: clamp(22px, 4vw, 30px); font-weight: 700; font-style: italic; color: var(--gold); }
+.what .tour { margin: 0; color: var(--mist); font-size: 18px; }
+.when { border: 2px dashed rgba(43,227,208,.5); border-radius: 6px; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; }
+.when b { font-family: var(--f-display); font-size: 20px; font-weight: 600; }
+.when span { color: var(--mist); font-size: 17px; }
+.sign { border-top: 2px solid rgba(255,200,87,.5); padding-top: 18px; font-family: var(--f-display); font-size: clamp(20px, 3.4vw, 26px); font-weight: 500; color: var(--mist); }
+.sign b { color: var(--gold); font-weight: 600; }
+
+/* ---------- Zauberschule ---------- */
+.school { display: flex; flex-direction: column; gap: 16px; }
+.school h3 { margin: 0; font-family: var(--f-display); font-size: clamp(26px, 4.2vw, 34px); font-weight: 700; line-height: 1.15; }
+.school .lead { margin: 0; color: var(--mist); }
+.rank { background: rgba(255,255,255,.06); border: 1px solid rgba(43,227,208,.22); border-radius: 6px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.rank__top { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; }
+.rank__name { font-family: var(--f-display); font-size: 24px; font-weight: 600; color: var(--gold); line-height: 1.2; }
+.rank__pts { color: var(--mist); font-size: 16px; font-variant-numeric: tabular-nums; }
+.bar { height: 10px; background: rgba(244,248,255,.16); border-radius: 5px; overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--aqua), var(--gold)); transition: width .6s ease; }
+.rank__next { margin: 0; font-size: 15px; color: var(--mist); min-height: 22px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.tab {
+  appearance: none; background: none; color: var(--snow); border: 1.5px solid rgba(201,212,255,.45); border-radius: 6px; cursor: pointer;
+  font-family: var(--f-display); font-weight: 600; font-size: 16px; min-height: 46px; padding: 0 14px;
+}
+.tab:hover { border-color: var(--aqua); }
+.tab[aria-selected="true"] { background: var(--aqua); color: var(--night); border-color: var(--aqua); }
+
+.game { border-radius: 6px; background: rgba(255,255,255,.06); border: 1px solid rgba(43,227,208,.22); padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+.game h4 { margin: 0; font-family: var(--f-display); font-size: clamp(22px, 3.6vw, 28px); font-weight: 600; line-height: 1.2; }
+.game .rule { margin: 0; color: var(--mist); font-size: 17px; }
+.game .msg { margin: 0; min-height: 52px; font-size: 18px; }
+.game .msg b { font-family: var(--f-display); font-weight: 600; color: var(--gold); display: block; font-size: 22px; line-height: 1.2; }
+.score { margin: 0; color: var(--mist); font-size: 16px; }
+.acts { display: flex; flex-wrap: wrap; gap: 12px; }
+.btn {
+  appearance: none; border: 0; cursor: pointer; font-family: var(--f-display); font-weight: 600; font-size: 19px;
+  min-height: 54px; padding: 0 26px; border-radius: 6px; background: var(--aqua); color: var(--night);
+}
+.btn:hover { background: #6AF0E1; }
+.btn--red { background: var(--red); color: #fff; }
+.btn--red:hover { background: #F0505C; }
+.btn[disabled] { opacity: .6; cursor: default; }
+
+
+/* Raumfahrt-Spiele */
+canvas.cv { display: block; width: 100%; height: auto; border-radius: 8px; background: var(--night); touch-action: none; cursor: ew-resize; border: 1px solid rgba(43,227,208,.3); }
+.dpad { display: flex; gap: 12px; }
+.dpad .btn { min-width: 84px; font-size: 26px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.cells { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 380px; }
+.cell { appearance: none; aspect-ratio: 1; border-radius: 10px; border: 1.5px solid rgba(43,227,208,.35); background: rgba(5,11,36,.7); cursor: pointer; padding: 0; position: relative; -webkit-tap-highlight-color: transparent; }
+.cell svg { position: absolute; inset: 14%; width: 72%; height: 72%; opacity: 0; transform: scale(.4); transition: opacity .12s, transform .12s; }
+.cell.on svg { opacity: 1; transform: scale(1); }
+.cell.on { border-color: var(--gold); background: rgba(255,200,87,.16); }
+.cell.bad.on { border-color: var(--red); background: rgba(230,57,70,.2); }
+.pads { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; max-width: 340px; }
+.pad { appearance: none; border: 0; border-radius: 14px; aspect-ratio: 1.5; cursor: pointer; opacity: .55; transition: opacity .1s, transform .1s, box-shadow .1s; -webkit-tap-highlight-color: transparent; }
+.pad:disabled { cursor: default; }
+.pad.lit { opacity: 1; transform: scale(1.05); box-shadow: 0 0 28px currentColor; }
+.pad[data-c="0"] { background: #E63946; color: #E63946; }
+.pad[data-c="1"] { background: #FFC857; color: #FFC857; }
+.pad[data-c="2"] { background: #2BE3D0; color: #2BE3D0; }
+.pad[data-c="3"] { background: #9B7BFF; color: #9B7BFF; }
+
+/* Hütchenspiel */
+.board { position: relative; width: 100%; aspect-ratio: 360 / 118; --dur: 500ms; margin-top: 8px; }
+.slot {
+  position: absolute; top: 0; width: 30%; aspect-ratio: 120 / 100; margin: 0; padding: 0; border: 0; background: none; cursor: pointer;
+  left: calc(var(--p) * 33.333% + 1.667%); transition: left var(--dur) ease; -webkit-tap-highlight-color: transparent;
+}
+.slot:disabled { cursor: default; }
+.slot .tick {
+  position: absolute; left: 24%; bottom: 8%; width: 52%; height: 52%; background: var(--gold); border-radius: 4px;
+  display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity .2s;
+}
+.slot .tick svg { width: 48%; height: auto; }
+.slot.show .tick { opacity: 1; }
+.slot .hatsvg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; transition: transform .35s ease; }
+.slot.lift .hatsvg { transform: translateY(-64%); }
+.slot.pick .hatsvg { filter: drop-shadow(0 0 8px var(--gold)); }
+
+/* Memory */
+.mem { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.mcard {
+  appearance: none; border: 0; border-radius: 8px; cursor: pointer; aspect-ratio: 1; padding: 0; background: var(--violet);
+  display: flex; align-items: center; justify-content: center; transition: background .2s, transform .2s; -webkit-tap-highlight-color: transparent;
+}
+.mcard:hover { background: #4A5CC4; }
+.mcard svg { width: 62%; height: 62%; }
+.mcard.up { background: var(--snow); }
+.mcard.done { background: #FFE9A8; cursor: default; }
+.mcard.back svg { opacity: .55; }
+
+/* Gedankenleser */
+.numcard { background: var(--snow); color: var(--night); border-radius: 8px; padding: 14px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; text-align: center; font-family: var(--f-display); font-size: clamp(22px, 5vw, 28px); font-weight: 600; font-variant-numeric: tabular-nums; }
+.numcard span { padding: 6px 0; }
+.big { font-family: var(--f-display); font-size: clamp(64px, 16vw, 96px); font-weight: 700; line-height: 1; color: var(--gold); text-align: center; }
+details { background: rgba(244,248,255,.06); border-radius: 6px; padding: 12px 14px; }
+summary { cursor: pointer; font-family: var(--f-display); font-weight: 600; font-size: 18px; }
+details p { margin: 10px 0 0; color: var(--mist); }
+
+/* Zauberturm */
+#tower { display: block; width: 100%; height: auto; border-radius: 8px; background: var(--night); cursor: pointer; touch-action: manipulation; }
+
+/* Zauber-Elfmeter */
+.pitch { position: relative; width: 100%; aspect-ratio: 300 / 190; border-radius: 8px; overflow: hidden; background: #1E6B45; }
+.pitch > svg.field { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.zone {
+  position: absolute; top: 11.5%; height: 50.5%; width: 26.6%; border: 2px dashed transparent; border-radius: 4px; background: none; cursor: pointer; padding: 0; z-index: 3;
+  color: rgba(244,248,255,.0); font-family: var(--f-display); font-weight: 600; font-size: 18px;
+}
+.zone:hover:not(:disabled), .zone:focus-visible { border-color: var(--gold); background: rgba(255,200,87,.14); }
+.zone:disabled { cursor: default; }
+.keeper { position: absolute; top: 22%; width: 15%; left: 50%; transform: translateX(-50%); transition: left .4s ease, transform .4s ease; z-index: 2; }
+.keeper svg { display: block; width: 100%; height: auto; }
+.ball { position: absolute; width: 8%; left: 50%; bottom: 7%; transform: translateX(-50%) scale(1); transition: left .45s ease-out, bottom .45s ease-out, transform .45s ease-out; z-index: 4; pointer-events: none; }
+.ball svg { display: block; width: 100%; height: auto; }
+
+.after { margin: 0; color: var(--mist); font-size: 17px; }
+
+@media (min-width: 780px) {
+  .voucher { grid-template-columns: minmax(0, 340px) minmax(0, 1fr); }
+  .art { min-height: 100%; display: flex; flex-direction: column; }
+  .art svg { position: static; width: 100%; height: auto; aspect-ratio: 360 / 460; flex-shrink: 0; }
+  .art__ground { display: block; flex: 1; background: linear-gradient(#0A4A58, #021C26); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .voucher, .magic__card, .intro, .keeper, .ball, .bar i { transition: none; }
+  .hatbtn.wig svg { animation: none; }
+}
+</style>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+<main class="stage">
+  <section class="intro" id="intro" aria-label="Geschenk">
+    <p class="chip" id="chip"></p>
+    <div>
+      <h1>Ein Geschenk für Anton</h1>
+      <p class="sub">Es steckt im Zauberhut.</p>
+    </div>
+    <div class="magic" id="magic">
+      <div class="magic__card" aria-hidden="true"><b>GUTSCHEIN</b><span>Anton</span></div>
+      <button class="hatbtn" id="hat" type="button" aria-label="Zauberhut antippen">
+        <svg viewBox="0 0 300 280" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <ellipse cx="150" cy="236" rx="124" ry="27" fill="#11111B"/>
+          <rect x="68" y="104" width="164" height="132" fill="#1C1C2A"/>
+          <ellipse cx="150" cy="236" rx="82" ry="16" fill="#1C1C2A"/>
+          <ellipse cx="150" cy="104" rx="82" ry="19" fill="#0B0B14" stroke="#2D2D44" stroke-width="3"/>
+          <rect x="68" y="188" width="164" height="30" fill="#E63946"/>
+          <rect x="80" y="112" width="12" height="70" fill="#ffffff" opacity=".08"/>
+          <path d="M198 190 q14 -18 30 -6 q-10 18 -30 6z" fill="#2FA66A"/>
+          <path d="M198 190 q-8 -22 -28 -14 q8 18 28 14z" fill="#2FA66A"/>
+          <circle cx="198" cy="196" r="6" fill="#F4F8FF"/>
+          <circle cx="207" cy="201" r="5" fill="#FFC857"/>
+          <circle cx="190" cy="202" r="5" fill="#FFC857"/>
+        </svg>
+      </button>
+    </div>
+    <div class="stars" id="stars" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M12 2.6l2.8 6 6.5.7-4.9 4.4 1.4 6.4L12 16.8 6.2 20.1l1.4-6.4L2.7 9.3l6.5-.7z"/></svg>
+      <svg viewBox="0 0 24 24"><path d="M12 2.6l2.8 6 6.5.7-4.9 4.4 1.4 6.4L12 16.8 6.2 20.1l1.4-6.4L2.7 9.3l6.5-.7z"/></svg>
+      <svg viewBox="0 0 24 24"><path d="M12 2.6l2.8 6 6.5.7-4.9 4.4 1.4 6.4L12 16.8 6.2 20.1l1.4-6.4L2.7 9.3l6.5-.7z"/></svg>
+    </div>
+    <p class="hint" id="hint" aria-live="polite">Tippe dreimal auf den Zauberhut.</p>
+  </section>
+
+  <article class="voucher" id="voucher" hidden aria-label="Weihnachtsgutschein für Anton">
+    <div class="art" aria-hidden="true">
+      <svg viewBox="0 0 360 460" preserveAspectRatio="xMidYMin slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="wSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050B24"/><stop offset=".6" stop-color="#16227A"/><stop offset="1" stop-color="#2A2F9A"/></linearGradient>
+          <linearGradient id="wSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E7487"/><stop offset="1" stop-color="#032A36"/></linearGradient>
+        </defs>
+        <rect width="360" height="332" fill="url(#wSky)"/>
+        <ellipse cx="262" cy="118" rx="160" ry="86" fill="#7A4CE0" opacity=".26"/>
+        <ellipse cx="70" cy="210" rx="130" ry="64" fill="#2BE3D0" opacity=".12"/>
+        <g fill="#F4F8FF">
+          <circle cx="28" cy="36" r="2"/><circle cx="64" cy="76" r="1.6"/><circle cx="320" cy="34" r="2"/><circle cx="338" cy="190" r="1.8"/>
+          <circle cx="24" cy="260" r="1.8"/><circle cx="118" cy="22" r="1.5"/><circle cx="250" cy="26" r="1.6"/><circle cx="330" cy="270" r="1.6"/>
+          <circle cx="44" cy="170" r="1.4"/><circle cx="300" cy="226" r="1.4"/>
+        </g>
+        <circle cx="180" cy="42" r="30" fill="#FFC857" opacity=".2"/>
+        <path d="M180 14l5 18 18 5-18 5-5 18-5-18-18-5 18-5z" fill="#FFC857"/>
+        <circle cx="268" cy="132" r="56" fill="#E9EEFF"/>
+        <circle cx="250" cy="114" r="12" fill="#C4CEEF"/><circle cx="292" cy="150" r="9" fill="#C4CEEF"/><circle cx="264" cy="166" r="6" fill="#C4CEEF"/>
+        <circle cx="86" cy="118" r="28" fill="#FF7B3D"/>
+        <circle cx="76" cy="108" r="8" fill="#FFB07F" opacity=".7"/>
+        <ellipse cx="86" cy="118" rx="46" ry="10" fill="none" stroke="#FFC857" stroke-width="3" transform="rotate(-18 86 118)"/>
+        <rect x="80" y="86" width="12" height="8" rx="2" fill="#FFC857"/>
+        <path d="M86 86q0-9 7-9" fill="none" stroke="#FFC857" stroke-width="2"/>
+        <g stroke-linecap="round" fill="none">
+          <path d="M150 262 Q132 250 128 232" stroke="#F4F8FF" stroke-width="14"/>
+          <path d="M210 262 Q232 244 238 214" stroke="#F4F8FF" stroke-width="14"/>
+        </g>
+        <rect x="150" y="196" width="62" height="60" rx="10" fill="#9FB0DD"/>
+        <rect x="158" y="198" width="46" height="62" rx="15" fill="#F4F8FF"/>
+        <rect x="172" y="216" width="18" height="12" rx="3" fill="#2BE3D0"/>
+        <circle cx="181" cy="236" r="3" fill="#E63946"/>
+        <g stroke-linecap="round">
+          <line x1="170" y1="256" x2="160" y2="294" stroke="#F4F8FF" stroke-width="15"/>
+          <line x1="192" y1="256" x2="202" y2="292" stroke="#F4F8FF" stroke-width="15"/>
+        </g>
+        <circle cx="158" cy="298" r="9" fill="#E63946"/><circle cx="203" cy="296" r="9" fill="#E63946"/>
+        <circle cx="128" cy="230" r="8" fill="#FFC857"/><circle cx="238" cy="212" r="8" fill="#FFC857"/>
+        <line x1="240" y1="208" x2="276" y2="170" stroke="#FFC857" stroke-width="4" stroke-linecap="round"/>
+        <path d="M280 160l4 9 9 2-9 4-4 9-4-9-9-4 9-2z" fill="#FFE9A8"/>
+        <circle cx="181" cy="172" r="34" fill="#F4F8FF"/>
+        <ellipse cx="181" cy="175" rx="25" ry="21" fill="#0F1D66"/>
+        <ellipse cx="172" cy="167" rx="9" ry="5" fill="#2BE3D0" opacity=".65" transform="rotate(-24 172 167)"/>
+        <path d="M148 150 C150 118 168 98 196 100 C212 102 224 114 226 132 L218 150 Z" fill="#E63946"/>
+        <rect x="142" y="146" width="84" height="13" rx="6.5" fill="#F4F8FF"/>
+        <circle cx="227" cy="133" r="9" fill="#F4F8FF"/>
+        <g fill="#FFC857">
+          <path d="M110 190l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/>
+          <path d="M252 250l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/>
+          <path d="M96 288l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5z"/>
+        </g>
+        <path d="M0 332 Q45 322 90 332 T180 332 T270 332 T360 332 V460 H0z" fill="url(#wSea)"/>
+        <path d="M0 332 Q45 322 90 332 T180 332 T270 332 T360 332" fill="none" stroke="#2BE3D0" stroke-width="3"/>
+        <polygon points="60,334 110,334 150,460 40,460" fill="#2BE3D0" opacity=".08"/>
+        <polygon points="190,334 250,334 320,460 210,460" fill="#2BE3D0" opacity=".07"/>
+        <path d="M54 392 Q54 350 90 350 Q126 350 126 392 Z" fill="#7A4CE0" opacity=".85"/>
+        <path d="M66 388 Q66 362 90 362 Q114 362 114 388 Z" fill="#2BE3D0" opacity=".35"/>
+        <g fill="none" stroke="#9B7BFF" stroke-width="3" stroke-linecap="round">
+          <path d="M66 392 q-6 14 0 26 q6 12 0 24"/><path d="M80 392 q-5 16 1 30 q5 10 0 22"/>
+          <path d="M96 392 q6 14 0 28 q-5 12 1 22"/><path d="M112 392 q5 14 -1 26 q-6 12 0 24"/>
+        </g>
+        <g fill="none" stroke="#2BE3D0" stroke-width="1.6" opacity=".8">
+          <circle cx="40" cy="352" r="5"/><circle cx="140" cy="372" r="4"/><circle cx="52" cy="332" r="3.5"/>
+          <circle cx="212" cy="368" r="6"/><circle cx="226" cy="350" r="3.5"/><circle cx="318" cy="380" r="5"/><circle cx="300" cy="354" r="3"/>
+        </g>
+        <path d="M0 440 Q90 424 180 438 T360 430 V460 H0z" fill="#0A4A58"/>
+        <rect x="236" y="410" width="60" height="38" fill="#E63946"/>
+        <rect x="232" y="401" width="68" height="14" fill="#FF5A68"/>
+        <rect x="261" y="401" width="10" height="47" fill="#FFC857"/>
+        <ellipse cx="256" cy="396" rx="11" ry="6" fill="#FFC857"/><ellipse cx="276" cy="396" rx="11" ry="6" fill="#FFC857"/>
+        <circle cx="266" cy="397" r="4" fill="#FFE9A8"/>
+        <circle cx="266" cy="418" r="34" fill="#FFC857" opacity=".1"/>
+      </svg>
+      <div class="art__ground"></div>
+    </div>
+
+    <div class="body">
+      <div class="top">
+        <p class="kicker">GUTSCHEIN</p>
+        <div class="seal" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 2.6l2.8 6 6.5.7-4.9 4.4 1.4 6.4L12 16.8 6.2 20.1l1.4-6.4L2.7 9.3l6.5-.7z" fill="#E63946"/></svg>
+        </div>
+      </div>
+
+      <div class="name">
+        <small>für</small>
+        <h2>Anton</h2>
+        <p>Zauberhafte Weihnachten!</p>
+      </div>
+
+      <div class="what">
+        <p class="tag">Dein Geschenk</p>
+        <h3>Ein Ausflug zu den <em>EHRLICH BROTHERS</em></h3>
+        <p class="wonder">WONDERWORLD</p>
+        <p class="show">Aufbruch ins Unmögliche</p>
+        <p class="tour">Die Live-Tour 2026/27</p>
+      </div>
+
+      <div class="when">
+        <b>Termin: 21. Februar 2027</b>
+        <span>Ort: Oberhausen. Wir freuen uns schon auf einen magischen Abend mit dir!</span>
+      </div>
+
+      <section class="school" aria-label="Zauberschule">
+        <h3>Die Zauberschule</h3>
+        <p class="lead">Bis es losgeht, kannst du hier üben. Sammle Zauberpunkte und werde Meisterzauberer!</p>
+
+        <div class="rank">
+          <div class="rank__top">
+            <span class="rank__name" id="rankName">Zauber-Neuling</span>
+            <span class="rank__pts" id="rankPts">0 Zauberpunkte</span>
+          </div>
+          <div class="bar" aria-hidden="true"><i id="rankBar"></i></div>
+          <p class="rank__next" id="rankNext" aria-live="polite"></p>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="Zauberspiele">
+          <button class="tab" role="tab" id="t-hat" aria-controls="p-hat" aria-selected="true" type="button">Hütchenspiel</button>
+          <button class="tab" role="tab" id="t-mem" aria-controls="p-mem" aria-selected="false" type="button">Zauberkarten</button>
+          <button class="tab" role="tab" id="t-mind" aria-controls="p-mind" aria-selected="false" type="button">Gedankenleser</button>
+          <button class="tab" role="tab" id="t-tower" aria-controls="p-tower" aria-selected="false" type="button">Zauberturm</button>
+          <button class="tab" role="tab" id="t-pen" aria-controls="p-pen" aria-selected="false" type="button">Elfmeter</button>
+          <button class="tab" role="tab" id="t-mission" aria-controls="p-mission" aria-selected="false" type="button">★ Mission</button>
+          <button class="tab" role="tab" id="t-rocket" aria-controls="p-rocket" aria-selected="false" type="button">Raketen-Ausweichen</button>
+          <button class="tab" role="tab" id="t-catch" aria-controls="p-catch" aria-selected="false" type="button">Sternenfänger</button>
+          <button class="tab" role="tab" id="t-whack" aria-controls="p-whack" aria-selected="false" type="button">Sternenjagd</button>
+          <button class="tab" role="tab" id="t-code" aria-controls="p-code" aria-selected="false" type="button">Startcode</button>
+        </div>
+
+        <!-- 1. Hütchenspiel -->
+        <div class="game" id="p-hat" role="tabpanel" aria-labelledby="t-hat">
+          <h4>Wo ist der Gutschein?</h4>
+          <p class="rule">Merk dir den Hut mit dem goldenen Gutschein. Die Hüte werden gemischt, und du tippst auf den richtigen.</p>
+          <div class="board" id="board">
+            <button class="slot" type="button" id="slot0" aria-label="Zauberhut 1" style="--p:0" disabled>
+              <span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.6l2.8 6 6.5.7-4.9 4.4 1.4 6.4L12 16.8 6.2 20.1l1.4-6.4L2.7 9.3l6.5-.7z" fill="#E63946"/></svg></span>
+              <svg class="hatsvg" viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><ellipse cx="60" cy="84" rx="54" ry="11" fill="#11111B"/><rect x="25" y="30" width="70" height="54" fill="#1C1C2A"/><ellipse cx="60" cy="84" rx="35" ry="7" fill="#1C1C2A"/><ellipse cx="60" cy="30" rx="35" ry="8" fill="#0B0B14" stroke="#2D2D44" stroke-width="2"/><rect x="25" y="62" width="70" height="12" fill="#E63946"/><path d="M78 62 q6 -8 13 -2 q-5 8 -13 2z" fill="#2FA66A"/><circle cx="80" cy="66" r="2.6" fill="#F4F8FF"/></svg>
+            </button>
+            <button class="slot" type="button" id="slot1" aria-label="Zauberhut 2" style="--p:1" disabled>
+              <span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.6l2.8 6 6.5.7-4.9 4.4 1.4 6.4L12 16.8 6.2 20.1l1.4-6.4L2.7 9.3l6.5-.7z" fill="#E63946"/></svg></span>
+              <svg class="hatsvg" viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><ellipse cx="60" cy="84" rx="54" ry="11" fill="#11111B"/><rect x="25" y="30" width="70" height="54" fill="#1C1C2A"/><ellipse cx="60" cy="84" rx="35" ry="7" fill="#1C1C2A"/><ellipse cx="60" cy="30" rx="35" ry="8" fill="#0B0B14" stroke="#2D2D44" stroke-width="2"/><rect x="25" y="62" width="70" height="12" fill="#E63946"/><path d="M78 62 q6 -8 13 -2 q-5 8 -13 2z" fill="#2FA66A"/><circle cx="80" cy="66" r="2.6" fill="#F4F8FF"/></svg>
+            </button>
+            <button class="slot" type="button" id="slot2" aria-label="Zauberhut 3" style="--p:2" disabled>
+              <span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.6l2.8 6 6.5.7-4.9 4.4 1.4 6.4L12 16.8 6.2 20.1l1.4-6.4L2.7 9.3l6.5-.7z" fill="#E63946"/></svg></span>
+              <svg class="hatsvg" viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><ellipse cx="60" cy="84" rx="54" ry="11" fill="#11111B"/><rect x="25" y="30" width="70" height="54" fill="#1C1C2A"/><ellipse cx="60" cy="84" rx="35" ry="7" fill="#1C1C2A"/><ellipse cx="60" cy="30" rx="35" ry="8" fill="#0B0B14" stroke="#2D2D44" stroke-width="2"/><rect x="25" y="62" width="70" height="12" fill="#E63946"/><path d="M78 62 q6 -8 13 -2 q-5 8 -13 2z" fill="#2FA66A"/><circle cx="80" cy="66" r="2.6" fill="#F4F8FF"/></svg>
+            </button>
+          </div>
+          <p class="msg" id="hatMsg" aria-live="polite">Drück auf „Mischen“, wenn du bereit bist.</p>
+          <div class="acts">
+            <button class="btn btn--red" type="button" id="play">Mischen!</button>
+            <button class="btn" type="button" id="abra">Abrakadabra!</button>
+          </div>
+          <p class="score" id="hatScore">Serie: 0 · Beste Serie: 0</p>
+        </div>
+
+        <!-- 2. Zauberkarten-Memory -->
+        <div class="game" id="p-mem" role="tabpanel" aria-labelledby="t-mem" hidden>
+          <h4>Zauberkarten-Memory</h4>
+          <p class="rule">Finde alle Paare. Je weniger Züge du brauchst, desto besser. Mit zehn Zügen oder weniger gibt es einen Bonuspunkt.</p>
+          <div class="mem" id="mem"></div>
+          <p class="msg" id="memMsg" aria-live="polite">Tippe auf eine Karte.</p>
+          <div class="acts"><button class="btn" type="button" id="memNew">Neu mischen</button></div>
+          <p class="score" id="memScore">Züge: 0 · Beste: –</p>
+        </div>
+
+        <!-- 3. Gedankenleser -->
+        <div class="game" id="p-mind" role="tabpanel" aria-labelledby="t-mind" hidden>
+          <h4>Der Gedankenleser</h4>
+          <div id="mindBody"></div>
+          <details>
+            <summary>Das Geheimnis des Tricks</summary>
+            <p>Die fünf Karten beginnen mit 1, 2, 4, 8 und 16. Wenn du bei einer Karte „Ja“ sagst, zählt ihre erste Zahl mit. Zähle alle ersten Zahlen der Karten mit „Ja“ zusammen, und du hast deine Zahl. Warum das klappt: Jede Zahl bis 31 lässt sich aus 1, 2, 4, 8 und 16 zusammensetzen, und zwar nur auf eine einzige Art. Magier nennen das Binärzahlen.</p>
+          </details>
+        </div>
+
+        <!-- 4. Zauberturm -->
+        <div class="game" id="p-tower" role="tabpanel" aria-labelledby="t-tower" hidden>
+          <h4>Der Zauberturm</h4>
+          <p class="rule">Bau mit den bunten Bausteinen einen Turm. Tippe auf das Spielfeld oder auf „Stapeln!“, wenn der Stein genau über dem Turm ist. Was übersteht, fällt ab.</p>
+          <canvas id="tower" width="360" height="420" aria-label="Spielfeld Zauberturm"></canvas>
+          <p class="msg" id="towerMsg" aria-live="polite">Drück auf „Start“.</p>
+          <div class="acts">
+            <button class="btn btn--red" type="button" id="towerStart">Start</button>
+            <button class="btn" type="button" id="towerDrop" disabled>Stapeln!</button>
+          </div>
+          <p class="score" id="towerScore">Steine: 0 · Rekord: 0</p>
+        </div>
+
+        <!-- 5. Zauber-Elfmeter -->
+        <div class="game" id="p-pen" role="tabpanel" aria-labelledby="t-pen" hidden>
+          <h4>Zauber-Elfmeter</h4>
+          <p class="rule">Der Zauberer im Tor will jeden Ball fangen. Du hast fünf Schüsse. Tippe auf die Ecke, in die du schießen willst.</p>
+          <div class="pitch" id="pitch">
+            <svg class="field" viewBox="0 0 300 190" preserveAspectRatio="none" aria-hidden="true">
+              <rect width="300" height="190" fill="#1B2160"/>
+              <g fill="#F4F8FF"><circle cx="22" cy="14" r="1.6"/><circle cx="64" cy="8" r="1.2"/><circle cx="246" cy="12" r="1.6"/><circle cx="284" cy="26" r="1.2"/><circle cx="12" cy="40" r="1.2"/></g>
+              <rect y="118" width="300" height="72" fill="#1E6B45"/>
+              <rect y="118" width="300" height="9" fill="#25804F"/>
+              <rect y="136" width="300" height="9" fill="#25804F"/>
+              <rect y="154" width="300" height="9" fill="#25804F"/>
+              <rect y="172" width="300" height="9" fill="#25804F"/>
+              <rect x="30" y="22" width="240" height="96" fill="#0B1030" opacity=".55"/>
+              <g stroke="#F4F8FF" stroke-opacity=".22" stroke-width="1">
+                <path d="M30 40H270M30 58H270M30 76H270M30 94H270M60 22V118M90 22V118M120 22V118M150 22V118M180 22V118M210 22V118M240 22V118"/>
+              </g>
+              <rect x="30" y="22" width="240" height="96" fill="none" stroke="#F4F8FF" stroke-width="4"/>
+              <circle cx="150" cy="150" r="2.4" fill="#F4F8FF"/>
+            </svg>
+            <button class="zone" type="button" data-z="0" style="left:10%" aria-label="Nach links schießen">Links</button>
+            <button class="zone" type="button" data-z="1" style="left:36.7%" aria-label="In die Mitte schießen">Mitte</button>
+            <button class="zone" type="button" data-z="2" style="left:63.4%" aria-label="Nach rechts schießen">Rechts</button>
+            <div class="keeper" id="keeper" aria-hidden="true">
+              <svg viewBox="0 0 60 90" xmlns="http://www.w3.org/2000/svg">
+                <path d="M30 2 L44 30 H16 Z" fill="#5636C8"/>
+                <ellipse cx="30" cy="30" rx="18" ry="4.5" fill="#3B2AA0"/>
+                <path d="M30 10 l2 5 5 .6 -3.8 3.4 1 5 -4.2 -2.6 -4.2 2.6 1 -5 -3.8 -3.4 5 -.6z" fill="#FFC857"/>
+                <circle cx="30" cy="39" r="9" fill="#FFD3A8"/>
+                <circle cx="26.5" cy="38" r="1.3" fill="#0B1030"/><circle cx="33.5" cy="38" r="1.3" fill="#0B1030"/>
+                <path d="M17 48 H43 L50 86 H10 Z" fill="#3A4AA8"/>
+                <circle cx="30" cy="62" r="3" fill="#FFC857"/>
+                <circle cx="9" cy="48" r="5" fill="#FFC857"/><circle cx="51" cy="48" r="5" fill="#FFC857"/>
+                <path d="M16 50 L9 48 M44 50 L51 48" stroke="#3A4AA8" stroke-width="5" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="ball" id="ball" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#F4F8FF" stroke="#0B1030" stroke-width="1.4"/><path d="M12 7l4 3-1.5 5h-5L8 10z" fill="#0B1030"/><path d="M12 7V1.5M16 10l5-2M14.5 15l3 4.5M9.5 15l-3 4.5M8 10L3 8" stroke="#0B1030" stroke-width="1.2"/></svg>
+            </div>
+          </div>
+          <p class="msg" id="penMsg" aria-live="polite">Tippe auf eine Ecke des Tors.</p>
+          <div class="acts"><button class="btn" type="button" id="penNew">Neue Runde</button></div>
+          <p class="score" id="penScore">Schuss 0 von 5 · Tore: 0</p>
+        </div>
+
+        <div class="game" id="p-mission" role="tabpanel" aria-labelledby="t-mission" hidden>
+          <h4>Die Weihnachts-Mission</h4>
+          <p class="rule">Du bist Pilot und musst ein Geschenk zum Planeten bringen. Es gibt drei Aufträge. Steuere mit dem Finger oder der Maus über dem Spielfeld, mit den Pfeilen ◀ ▶ oder mit den Tasten A und D. Du hast drei Leben für die ganze Mission.</p>
+          <canvas class="cv" id="cv-mission" width="360" height="480" aria-label="Spielfeld Die Weihnachts-Mission"></canvas>
+          <p class="msg" id="msg-mission" aria-live="polite">Drück auf „Mission starten“.</p>
+          <div class="acts">
+            <button class="btn btn--red" type="button" id="go-mission">Mission starten</button>
+            <div class="dpad"><button class="btn" type="button" id="l-mission" aria-label="Nach links">◀</button><button class="btn" type="button" id="r-mission" aria-label="Nach rechts">▶</button></div>
+          </div>
+          <p class="score" id="sc-mission">Auftrag 0 von 3</p>
+        </div>
+        <div class="game" id="p-rocket" role="tabpanel" aria-labelledby="t-rocket" hidden>
+          <h4>Raketen-Ausweichen</h4>
+          <p class="rule">Fremde Raketen und Asteroiden rasen auf dich zu. Weiche aus und halte so lange durch wie möglich. Du hast drei Leben. Die Raketen werden mit der Zeit schneller und zielen auf dich.</p>
+          <canvas class="cv" id="cv-rocket" width="360" height="480" aria-label="Spielfeld Raketen-Ausweichen"></canvas>
+          <p class="msg" id="msg-rocket" aria-live="polite">Drück auf „Start“.</p>
+          <div class="acts">
+            <button class="btn btn--red" type="button" id="go-rocket">Start</button>
+            <div class="dpad"><button class="btn" type="button" id="l-rocket" aria-label="Nach links">◀</button><button class="btn" type="button" id="r-rocket" aria-label="Nach rechts">▶</button></div>
+          </div>
+          <p class="score" id="sc-rocket">Zeit: 0 s · Rekord: 0 s</p>
+        </div>
+        <div class="game" id="p-catch" role="tabpanel" aria-labelledby="t-catch" hidden>
+          <h4>Sternenfänger</h4>
+          <p class="rule">Lenke den Schlitten und fange die goldenen Sterne. Blaue Diamanten geben drei Punkte. Kohlestücke kosten zwei Punkte. Du hast 30 Sekunden.</p>
+          <canvas class="cv" id="cv-catch" width="360" height="480" aria-label="Spielfeld Sternenfänger"></canvas>
+          <p class="msg" id="msg-catch" aria-live="polite">Drück auf „Start“.</p>
+          <div class="acts">
+            <button class="btn btn--red" type="button" id="go-catch">Start</button>
+            <div class="dpad"><button class="btn" type="button" id="l-catch" aria-label="Nach links">◀</button><button class="btn" type="button" id="r-catch" aria-label="Nach rechts">▶</button></div>
+          </div>
+          <p class="score" id="sc-catch">Sterne: 0 · Rekord: 0</p>
+        </div>
+        <div class="game" id="p-whack" role="tabpanel" aria-labelledby="t-whack" hidden>
+          <h4>Sternenjagd</h4>
+          <p class="rule">Tippe auf jeden Stern, der aufleuchtet, bevor er verschwindet. Das rote Kohlestück musst du in Ruhe lassen. Du hast 30 Sekunden.</p>
+          <div class="cells" id="cells"></div>
+          <p class="msg" id="msg-whack" aria-live="polite">Drück auf „Start“.</p>
+          <div class="acts"><button class="btn btn--red" type="button" id="go-whack">Start</button></div>
+          <p class="score" id="sc-whack">Sterne: 0 · Zeit: 30 s · Rekord: 0</p>
+        </div>
+
+        <div class="game" id="p-code" role="tabpanel" aria-labelledby="t-code" hidden>
+          <h4>Der Startcode</h4>
+          <p class="rule">Die Rakete startet nur mit dem richtigen Code. Schau dir die Leuchtfolge an und tippe sie danach in derselben Reihenfolge nach. Mit jeder Runde wird sie länger.</p>
+          <div class="pads" id="pads">
+            <button class="pad" type="button" data-c="0" aria-label="Rot" disabled></button>
+            <button class="pad" type="button" data-c="1" aria-label="Gold" disabled></button>
+            <button class="pad" type="button" data-c="2" aria-label="Türkis" disabled></button>
+            <button class="pad" type="button" data-c="3" aria-label="Violett" disabled></button>
+          </div>
+          <p class="msg" id="msg-code" aria-live="polite">Drück auf „Start“.</p>
+          <div class="acts"><button class="btn btn--red" type="button" id="go-code">Start</button></div>
+          <p class="score" id="sc-code">Runde: 0 · Rekord: 0</p>
+        </div>
+
+        <p class="after">Genug gezaubert? Bis zum 21. Februar ist noch etwas Zeit. Zum Üben, Punkte sammeln und Vorfreuen.</p>
+      </section>
+
+      <div class="sign">Von deinen Eltern und <b id="from">Tante Astrid</b></div>
+    </div>
+  </article>
+</main>
+
+<script>
+(function () {
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var intro = document.getElementById('intro');
+  var voucher = document.getElementById('voucher');
+  var hat = document.getElementById('hat');
+  var magic = document.getElementById('magic');
+  var stars = document.querySelectorAll('#stars svg');
+  var hint = document.getElementById('hint');
+  var cv = document.getElementById('fx');
+  var ctx = cv.getContext('2d');
+  var W = 0, H = 0, dpr = 1;
+  var flakes = [], bits = [], bubbles = [];
+  var COLS = ['#FFC857', '#E63946', '#F4F8FF', '#2BE3D0', '#9B7BFF'];
+
+  function size() {
+    dpr = window.devicePixelRatio || 1;
+    W = window.innerWidth; H = window.innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  size();
+  window.addEventListener('resize', size);
+
+  if (!reduce) {
+    for (var i = 0; i < 70; i++) {
+      flakes.push({ x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 2.4, v: 0.4 + Math.random() * 0.9, p: Math.random() * 6.28 });
+    }
+    for (var q2 = 0; q2 < 16; q2++) {
+      bubbles.push({ x: Math.random() * W, y: Math.random() * H, r: 3 + Math.random() * 8, v: 0.3 + Math.random() * 0.7, p: Math.random() * 6.28 });
+    }
+  }
+
+  function star(x, y, r, rot) {
+    ctx.beginPath();
+    for (var k = 0; k < 8; k++) {
+      var a = rot + k * Math.PI / 4;
+      var rr = k % 2 === 0 ? r : r * 0.38;
+      ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+    }
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function burst(x, y, n, power) {
+    if (reduce) return;
+    for (var i = 0; i < n; i++) {
+      var a = Math.random() * 6.28, s = (0.4 + Math.random()) * power;
+      bits.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - power * 0.5, r: 4 + Math.random() * 6, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.3, c: COLS[i % COLS.length], life: 0, max: 70 + Math.random() * 50 });
+    }
+  }
+  function burstAt(el, n, power) {
+    var r = el.getBoundingClientRect();
+    burst(r.left + r.width / 2, r.top + r.height / 2, n, power);
+  }
+
+  function frame() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(244,248,255,0.85)';
+    for (var i = 0; i < flakes.length; i++) {
+      var f = flakes[i];
+      f.y += f.v; f.p += 0.02; f.x += Math.sin(f.p) * 0.35;
+      if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; }
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.28); ctx.fill();
+    }
+    ctx.lineWidth = 1.4;
+    for (var u = 0; u < bubbles.length; u++) {
+      var bb = bubbles[u];
+      bb.y -= bb.v; bb.p += 0.02; bb.x += Math.sin(bb.p) * 0.4;
+      if (bb.y < -12) { bb.y = H + 12; bb.x = Math.random() * W; }
+      ctx.strokeStyle = 'rgba(43,227,208,0.4)';
+      ctx.beginPath(); ctx.arc(bb.x, bb.y, bb.r, 0, 6.28); ctx.stroke();
+      ctx.fillStyle = 'rgba(244,248,255,0.5)';
+      ctx.beginPath(); ctx.arc(bb.x - bb.r * 0.35, bb.y - bb.r * 0.35, Math.max(1, bb.r * 0.16), 0, 6.28); ctx.fill();
+    }
+    ctx.fillStyle = 'rgba(244,248,255,0.85)';
+    for (var j = bits.length - 1; j >= 0; j--) {
+      var b = bits[j];
+      b.vy += 0.16; b.x += b.vx; b.y += b.vy; b.rot += b.vr; b.life++;
+      if (b.life > b.max) { bits.splice(j, 1); continue; }
+      ctx.globalAlpha = Math.max(0, 1 - b.life / b.max);
+      ctx.fillStyle = b.c;
+      star(b.x, b.y, b.r, b.rot);
+    }
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(frame);
+  }
+  frame();
+
+  // Countdown bis Heiligabend (nur im Dezember, vor dem 24.)
+  (function () {
+    var chip = document.getElementById('chip');
+    var now = new Date();
+    if (now.getMonth() !== 11) return;
+    var d24 = new Date(now.getFullYear(), 11, 24);
+    var days = Math.round((d24 - new Date(now.getFullYear(), 11, now.getDate())) / 86400000);
+    if (days > 1) chip.textContent = 'Noch ' + days + ' Tage bis Heiligabend';
+    else if (days === 1) chip.textContent = 'Morgen ist Heiligabend';
+    else if (days === 0) chip.textContent = 'Heute ist Heiligabend';
+  })();
+
+  // Zauberhut-Intro
+  var taps = 0, locked = false;
+  var texts = ['Noch zweimal.', 'Noch einmal. Gleich passiert etwas.', ''];
+  hat.addEventListener('click', function () {
+    if (locked) return;
+    taps++;
+    hat.classList.remove('wig'); void hat.offsetWidth; hat.classList.add('wig');
+    var r = hat.getBoundingClientRect();
+    burst(r.left + r.width / 2, r.top + r.height * 0.38, taps === 3 ? 70 : 22, taps === 3 ? 9 : 5);
+    for (var i = 0; i < stars.length; i++) stars[i].classList.toggle('on', i < taps);
+    hint.textContent = texts[taps - 1] || '';
+    if (taps >= 3) {
+      locked = true;
+      magic.classList.add('done');
+      hint.textContent = 'Abrakadabra!';
+      setTimeout(function () { intro.style.opacity = '0'; }, reduce ? 0 : 2300);
+      setTimeout(reveal, reduce ? 0 : 2800);
+    }
+  });
+
+  function reveal() {
+    intro.hidden = true;
+    voucher.hidden = false;
+    window.scrollTo(0, 0);
+    requestAnimationFrame(function () { requestAnimationFrame(function () { voucher.classList.add('in'); }); });
+    burst(W / 2, H * 0.3, 80, 9);
+  }
+
+  /* ================= Zauberpunkte und Ränge ================= */
+  var RANKS = [
+    { at: 0, name: 'Zauber-Neuling' },
+    { at: 5, name: 'Zauberlehrling' },
+    { at: 15, name: 'Magier' },
+    { at: 30, name: 'Großmagier' },
+    { at: 50, name: 'Meisterzauberer' },
+    { at: 80, name: 'Raumfahrt-Zauberer' },
+    { at: 120, name: 'Wonderworld-Legende' }
+  ];
+  var KEY = 'anton-zauberpunkte';
+  var points = 0;
+  try { points = parseInt(localStorage.getItem(KEY), 10) || 0; } catch (e) { points = 0; }
+  var rankName = document.getElementById('rankName');
+  var rankPts = document.getElementById('rankPts');
+  var rankBar = document.getElementById('rankBar');
+  var rankNext = document.getElementById('rankNext');
+
+  function rankIndex(p) { var k = 0; for (var i = 0; i < RANKS.length; i++) if (p >= RANKS[i].at) k = i; return k; }
+  function renderRank(msgText) {
+    var k = rankIndex(points);
+    rankName.textContent = RANKS[k].name;
+    rankPts.textContent = points + (points === 1 ? ' Zauberpunkt' : ' Zauberpunkte');
+    if (k < RANKS.length - 1) {
+      var a = RANKS[k].at, b = RANKS[k + 1].at;
+      rankBar.style.width = Math.round((points - a) / (b - a) * 100) + '%';
+      rankNext.textContent = msgText || ('Noch ' + (b - points) + ' bis „' + RANKS[k + 1].name + '“.');
+    } else {
+      rankBar.style.width = '100%';
+      rankNext.textContent = msgText || 'Höchster Rang erreicht. Du bist ein Meisterzauberer!';
+    }
+  }
+  function addPoints(n) {
+    if (n <= 0) return;
+    var before = rankIndex(points);
+    points += n;
+    try { localStorage.setItem(KEY, String(points)); } catch (e) {}
+    var after = rankIndex(points);
+    if (after > before) {
+      renderRank('Neuer Rang: ' + RANKS[after].name + '!');
+      burst(W / 2, H * 0.35, 120, 11);
+    } else {
+      renderRank('+' + n + (n === 1 ? ' Zauberpunkt' : ' Zauberpunkte'));
+    }
+  }
+  renderRank();
+
+  /* ================= Tabs ================= */
+  var tabIds = ['hat', 'mem', 'mind', 'tower', 'pen', 'mission', 'rocket', 'catch', 'whack', 'code'];
+  var extraStops = [];
+  function showTab(id) {
+    tabIds.forEach(function (t) {
+      var on = t === id;
+      document.getElementById('t-' + t).setAttribute('aria-selected', on ? 'true' : 'false');
+      document.getElementById('p-' + t).hidden = !on;
+    });
+    if (id !== 'tower') towerStop();
+    extraStops.forEach(function (f) { f(); });
+  }
+  tabIds.forEach(function (t) {
+    document.getElementById('t-' + t).addEventListener('click', function () { showTab(t); });
+  });
+
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, reduce ? Math.min(ms, 120) : ms); }); }
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function setMsg(el, title, text) {
+    el.innerHTML = '';
+    if (title) { var b = document.createElement('b'); b.textContent = title; el.appendChild(b); }
+    el.appendChild(document.createTextNode(text || ''));
+  }
+
+  var abra = document.getElementById('abra');
+  abra.addEventListener('click', function () { burstAt(abra, 40, 7); });
+
+  /* ================= 1. Hütchenspiel ================= */
+  var board = document.getElementById('board');
+  var slots = [0, 1, 2].map(function (i) { return document.getElementById('slot' + i); });
+  var pos = [0, 1, 2];
+  var playBtn = document.getElementById('play');
+  var hatMsg = document.getElementById('hatMsg');
+  var hatScore = document.getElementById('hatScore');
+  var hState = 'idle', hLevel = 0, hStreak = 0, hBest = 0, ticket = 1;
+
+  function place() { for (var i = 0; i < 3; i++) slots[i].style.setProperty('--p', pos[i]); }
+  function setSlots(on) { slots.forEach(function (s) { s.disabled = !on; }); }
+
+  async function hatStart() {
+    if (hState !== 'idle' && hState !== 'result') return;
+    hState = 'showing';
+    playBtn.disabled = true;
+    setSlots(false);
+    slots.forEach(function (s) { s.classList.remove('lift', 'show', 'pick'); });
+    pos = [0, 1, 2]; place();
+    ticket = Math.floor(Math.random() * 3);
+    setMsg(hatMsg, 'Gut aufpassen!', 'Hier liegt der Gutschein.');
+    await wait(300);
+    slots[ticket].classList.add('show', 'lift');
+    await wait(1400);
+    slots[ticket].classList.remove('lift');
+    await wait(450);
+    slots[ticket].classList.remove('show');
+    var swaps = 5 + 2 * Math.min(hLevel, 6);
+    var dur = Math.max(240, 560 - hLevel * 55);
+    board.style.setProperty('--dur', (reduce ? 80 : dur) + 'ms');
+    setMsg(hatMsg, 'Es wird gemischt ...', '');
+    for (var k = 0; k < swaps; k++) {
+      var a = Math.floor(Math.random() * 3), b2;
+      do { b2 = Math.floor(Math.random() * 3); } while (b2 === a);
+      var t = pos[a]; pos[a] = pos[b2]; pos[b2] = t;
+      place();
+      await wait(dur + 70);
+    }
+    hState = 'guessing';
+    setSlots(true);
+    setMsg(hatMsg, 'Wo ist der Gutschein?', 'Tippe auf einen Hut.');
+  }
+
+  async function hatGuess(i) {
+    if (hState !== 'guessing') return;
+    hState = 'result';
+    setSlots(false);
+    slots[i].classList.add('pick', 'lift');
+    if (i === ticket) slots[i].classList.add('show');
+    if (i === ticket) {
+      hStreak++; hLevel++;
+      if (hStreak > hBest) hBest = hStreak;
+      burstAt(slots[i], 60, 8);
+      var extra = hStreak % 3 === 0 ? 1 : 0;
+      addPoints(1 + extra);
+      if (hStreak >= 3) setMsg(hatMsg, 'Du bist ein echter Zauberer!', hStreak + ' Treffer in Folge. Das wird jetzt noch schneller.');
+      else setMsg(hatMsg, 'Richtig!', 'Der Gutschein lag unter diesem Hut.');
+    } else {
+      hStreak = 0;
+      await wait(500);
+      slots[ticket].classList.add('show', 'lift');
+      setMsg(hatMsg, 'Knapp daneben!', 'Der Gutschein lag unter dem anderen Hut. Probier es nochmal.');
+    }
+    hatScore.textContent = 'Serie: ' + hStreak + ' \u00b7 Beste Serie: ' + hBest;
+    playBtn.textContent = 'Nochmal mischen';
+    playBtn.disabled = false;
+  }
+  playBtn.addEventListener('click', hatStart);
+  slots.forEach(function (s, i) { s.addEventListener('click', function () { hatGuess(i); }); });
+
+  /* ================= 2. Zauberkarten-Memory ================= */
+  var ICONS = [
+    '<svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="38" rx="19" ry="5" fill="#11111B"/><rect x="12" y="13" width="24" height="25" fill="#1C1C2A"/><ellipse cx="24" cy="13" rx="12" ry="3.6" fill="#0B0B14" stroke="#2D2D44" stroke-width="1.4"/><rect x="12" y="28" width="24" height="6" fill="#E63946"/></svg>',
+    '<svg viewBox="0 0 48 48" aria-hidden="true"><line x1="9" y1="39" x2="30" y2="18" stroke="#1C1C2A" stroke-width="5" stroke-linecap="round"/><line x1="30" y1="18" x2="35" y2="13" stroke="#FFC857" stroke-width="5" stroke-linecap="round"/><path d="M38 4l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#FFC857"/></svg>',
+    '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l6 13 14 1.5-10.5 9.5 3 14L24 34.5 11.5 42l3-14L4 18.5 18 17z" fill="#FFC857" stroke="#C99A2E" stroke-width="1.5" stroke-linejoin="round"/></svg>',
+    '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M30 6a18 18 0 1 0 12 31A15 15 0 0 1 30 6z" fill="#7A4CE0"/><circle cx="38" cy="12" r="2.2" fill="#FFC857"/><circle cx="43" cy="22" r="1.6" fill="#FFC857"/></svg>',
+    '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13 45h22l-5-9H18z" fill="#1C1C2A"/><circle cx="24" cy="22" r="15" fill="#7A4CE0"/><circle cx="24" cy="22" r="15" fill="none" stroke="#A87BFF" stroke-width="2"/><ellipse cx="18" cy="15" rx="4" ry="2.4" fill="#fff" opacity=".6" transform="rotate(-35 18 15)"/></svg>',
+    '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="19" y="3" width="10" height="6" rx="1.5" fill="#A0522D"/><path d="M20 9h8v10l11 20a4 4 0 0 1-3.6 6H12.6A4 4 0 0 1 9 39l11-20z" fill="#3FB8AF"/><path d="M13 33h22l4 7a3 3 0 0 1-2.7 4.5H11.7A3 3 0 0 1 9 40z" fill="#2A8C85"/><circle cx="22" cy="30" r="2" fill="#fff" opacity=".6"/><circle cx="28" cy="35" r="1.4" fill="#fff" opacity=".6"/></svg>'
+  ];
+  var BACK = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 8l4 9 10 1-7.5 6.5 2.3 10L24 29.5 15.2 34.5l2.3-10L10 18l10-1z" fill="#C9D4FF"/></svg>';
+  var memEl = document.getElementById('mem');
+  var memMsg = document.getElementById('memMsg');
+  var memScore = document.getElementById('memScore');
+  var memBest = 0, moves = 0, firstCard = null, memLock = false, matched = 0;
+
+  function memNew() {
+    memEl.innerHTML = '';
+    moves = 0; matched = 0; firstCard = null; memLock = false;
+    memScore.textContent = 'Züge: 0 \u00b7 Beste: ' + (memBest || '\u2013');
+    setMsg(memMsg, '', 'Tippe auf eine Karte.');
+    var deck = [];
+    for (var i = 0; i < 6; i++) { deck.push(i); deck.push(i); }
+    shuffle(deck);
+    deck.forEach(function (k, n) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'mcard back';
+      b.setAttribute('aria-label', 'Karte ' + (n + 1));
+      b.dataset.k = String(k);
+      b.innerHTML = BACK;
+      b.addEventListener('click', function () { memFlip(b); });
+      memEl.appendChild(b);
+    });
+  }
+  function memFlip(b) {
+    if (memLock || b === firstCard || b.classList.contains('done') || b.classList.contains('up')) return;
+    b.classList.remove('back'); b.classList.add('up');
+    b.innerHTML = ICONS[+b.dataset.k];
+    if (!firstCard) { firstCard = b; return; }
+    moves++;
+    memScore.textContent = 'Züge: ' + moves + ' \u00b7 Beste: ' + (memBest || '\u2013');
+    var a = firstCard; firstCard = null;
+    if (a.dataset.k === b.dataset.k) {
+      a.classList.replace('up', 'done'); b.classList.replace('up', 'done');
+      matched++;
+      burstAt(b, 18, 5);
+      if (matched === 6) memFinish();
+      else setMsg(memMsg, 'Ein Paar!', 'Weiter so.');
+    } else {
+      memLock = true;
+      setMsg(memMsg, 'Nicht ganz.', 'Merk dir die Karten.');
+      setTimeout(function () {
+        [a, b].forEach(function (x) { x.classList.remove('up'); x.classList.add('back'); x.innerHTML = BACK; });
+        memLock = false;
+      }, reduce ? 200 : 850);
+    }
+  }
+  function memFinish() {
+    if (!memBest || moves < memBest) memBest = moves;
+    var bonus = moves <= 10 ? 1 : 0;
+    addPoints(2 + bonus);
+    burstAt(memEl, 90, 9);
+    setMsg(memMsg, 'Alle Paare gefunden!', 'Du hast ' + moves + ' Züge gebraucht.' + (bonus ? ' Bonuspunkt!' : ''));
+    memScore.textContent = 'Züge: ' + moves + ' \u00b7 Beste: ' + memBest;
+  }
+  document.getElementById('memNew').addEventListener('click', memNew);
+  memNew();
+
+  /* ================= 3. Gedankenleser ================= */
+  var mindBody = document.getElementById('mindBody');
+  var mindStep = 0, mindSum = 0, mindDone = false;
+
+  function mindIntro() {
+    mindStep = 0; mindSum = 0;
+    mindBody.innerHTML = '';
+    var p = document.createElement('p');
+    p.className = 'rule';
+    p.textContent = 'Denk dir eine Zahl zwischen 1 und 31, aber sag sie nicht laut. Ich zeige dir fünf Karten und lese deine Gedanken.';
+    var d = document.createElement('div'); d.className = 'acts';
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn--red'; b.textContent = 'Ich habe eine Zahl!';
+    b.addEventListener('click', mindCard);
+    d.appendChild(b);
+    mindBody.appendChild(p); mindBody.appendChild(d);
+  }
+  function mindCard() {
+    mindBody.innerHTML = '';
+    var bit = 1 << mindStep;
+    var h = document.createElement('p'); h.className = 'rule';
+    h.textContent = 'Karte ' + (mindStep + 1) + ' von 5. Steht deine Zahl auf dieser Karte?';
+    var grid = document.createElement('div'); grid.className = 'numcard';
+    for (var n = 1; n <= 31; n++) if (n & bit) { var s = document.createElement('span'); s.textContent = n; grid.appendChild(s); }
+    var d = document.createElement('div'); d.className = 'acts'; d.style.marginTop = '4px';
+    var yes = document.createElement('button'); yes.type = 'button'; yes.className = 'btn btn--red'; yes.textContent = 'Ja, sie ist dabei';
+    var no = document.createElement('button'); no.type = 'button'; no.className = 'btn'; no.textContent = 'Nein';
+    yes.addEventListener('click', function () { mindSum += bit; mindNext(); });
+    no.addEventListener('click', mindNext);
+    d.appendChild(yes); d.appendChild(no);
+    mindBody.appendChild(h); mindBody.appendChild(grid); mindBody.appendChild(d);
+  }
+  async function mindNext() {
+    mindStep++;
+    if (mindStep < 5) { mindCard(); return; }
+    mindBody.innerHTML = '';
+    var t = document.createElement('p'); t.className = 'rule'; t.textContent = 'Ich konzentriere mich ... ich sehe eine Zahl ...';
+    mindBody.appendChild(t);
+    burst(W / 2, H * 0.5, 30, 5);
+    await wait(1800);
+    mindBody.innerHTML = '';
+    var s = document.createElement('p'); s.className = 'rule'; s.style.textAlign = 'center'; s.textContent = 'Du denkst an die';
+    var n = document.createElement('div'); n.className = 'big';
+    n.textContent = mindSum > 0 ? String(mindSum) : '0?';
+    var m = document.createElement('p'); m.className = 'msg';
+    m.textContent = mindSum > 0 ? 'Stimmt\u2019s? Abrakadabra!' : 'Du hast bei jeder Karte „Nein“ gesagt. Die Zahl muss zwischen 1 und 31 liegen!';
+    var d = document.createElement('div'); d.className = 'acts';
+    var again = document.createElement('button'); again.type = 'button'; again.className = 'btn btn--red'; again.textContent = 'Nochmal';
+    again.addEventListener('click', mindIntro);
+    d.appendChild(again);
+    mindBody.appendChild(s); mindBody.appendChild(n); mindBody.appendChild(m); mindBody.appendChild(d);
+    if (mindSum > 0) {
+      burstAt(n, 80, 9);
+      if (!mindDone) { mindDone = true; addPoints(1); }
+    }
+  }
+  mindIntro();
+
+  /* ================= 4. Zauberturm ================= */
+  var tCv = document.getElementById('tower');
+  var tCtx = tCv.getContext('2d');
+  var tMsg = document.getElementById('towerMsg');
+  var tScore = document.getElementById('towerScore');
+  var tStart = document.getElementById('towerStart');
+  var tDrop = document.getElementById('towerDrop');
+  var TW = 360, TH = 420, BH = 26, GROUND = 34;
+  var BRICK = ['#E63946', '#FFC857', '#3FB8AF', '#7A4CE0', '#F4F8FF'];
+  var tBest = 0, tRun = false, tBlocks = [], tCur = null, tCam = 0, tDeb = [], tLast = 0, tRaf = 0, tSkyStars = [];
+  var dp = window.devicePixelRatio || 1;
+  tCv.width = TW * dp; tCv.height = TH * dp;
+  tCtx.setTransform(dp, 0, 0, dp, 0, 0);
+  for (var q = 0; q < 40; q++) tSkyStars.push({ x: Math.random() * TW, y: Math.random() * TH, r: Math.random() * 1.4 + 0.4 });
+
+  function yTop(i) { return TH - GROUND - (i + 1) * BH; }
+  function drawBrick(x, y, w, color) {
+    tCtx.fillStyle = color;
+    tCtx.fillRect(x, y, w, BH - 2);
+    tCtx.fillStyle = 'rgba(0,0,0,0.22)';
+    tCtx.fillRect(x, y + BH - 8, w, 6);
+    tCtx.fillStyle = 'rgba(255,255,255,0.28)';
+    tCtx.fillRect(x, y, w, 3);
+    tCtx.fillStyle = color;
+    var n = Math.max(1, Math.floor(w / 26));
+    var gap = w / n;
+    for (var i = 0; i < n; i++) {
+      var cx = x + gap * (i + 0.5);
+      tCtx.fillRect(cx - 7, y - 4, 14, 5);
+      tCtx.fillStyle = 'rgba(255,255,255,0.3)';
+      tCtx.fillRect(cx - 7, y - 4, 14, 1.6);
+      tCtx.fillStyle = color;
+    }
+  }
+  function towerDraw() {
+    var g = tCtx.createLinearGradient(0, 0, 0, TH);
+    g.addColorStop(0, '#050B24'); g.addColorStop(0.6, '#0B2A66'); g.addColorStop(1, '#06404F');
+    tCtx.fillStyle = g; tCtx.fillRect(0, 0, TW, TH);
+    tCtx.fillStyle = 'rgba(244,248,255,0.8)';
+    tSkyStars.forEach(function (s) { tCtx.fillRect(s.x, (s.y + tCam * 0.2) % TH, s.r, s.r); });
+    tCtx.save();
+    tCtx.translate(0, tCam);
+    tCtx.fillStyle = '#F4F8FF';
+    tCtx.fillRect(0, TH - GROUND + BH * 0, TW, GROUND + 400);
+    tCtx.fillStyle = '#C9D4FF';
+    tCtx.fillRect(0, TH - GROUND, TW, 4);
+    tBlocks.forEach(function (b, i) { drawBrick(b.x, yTop(i), b.w, BRICK[i % BRICK.length]); });
+    if (tCur && tRun) drawBrick(tCur.x, yTop(tBlocks.length), tCur.w, BRICK[tBlocks.length % BRICK.length]);
+    tDeb.forEach(function (d) { drawBrick(d.x, d.y, d.w, d.c); });
+    tCtx.restore();
+    tCtx.fillStyle = '#F4F8FF';
+    tCtx.font = '600 20px ' + getComputedStyle(document.body).getPropertyValue('--f-display');
+    tCtx.fillText('Steine: ' + Math.max(0, tBlocks.length - 1), 12, 28);
+    if (!tRun && tBlocks.length < 2) {
+      tCtx.fillStyle = 'rgba(11,16,48,0.6)'; tCtx.fillRect(0, TH / 2 - 34, TW, 60);
+      tCtx.fillStyle = '#FFC857'; tCtx.textAlign = 'center';
+      tCtx.fillText('Tippe hier oder auf „Start“', TW / 2, TH / 2 + 4);
+      tCtx.textAlign = 'left';
+    }
+  }
+  function towerLoop(t) {
+    if (!tRun) { towerDraw(); tRaf = 0; return; }
+    var dt = Math.min(40, t - tLast) / 16.7; tLast = t;
+    var score = tBlocks.length - 1;
+    var sp = Math.min(7.5, 2.4 + score * 0.15) * (reduce ? 0.7 : 1);
+    tCur.x += tCur.dir * sp * dt;
+    if (tCur.x <= 0) { tCur.x = 0; tCur.dir = 1; }
+    if (tCur.x + tCur.w >= TW) { tCur.x = TW - tCur.w; tCur.dir = -1; }
+    var target = Math.max(0, (tBlocks.length - 8)) * BH;
+    tCam += (target - tCam) * 0.12;
+    for (var i = tDeb.length - 1; i >= 0; i--) {
+      tDeb[i].vy += 0.6 * dt; tDeb[i].y += tDeb[i].vy * dt;
+      if (tDeb[i].y + tCam > TH + 80) tDeb.splice(i, 1);
+    }
+    towerDraw();
+    tRaf = requestAnimationFrame(towerLoop);
+  }
+  function towerReset() {
+    tBlocks = [{ x: (TW - 150) / 2, w: 150 }];
+    tCur = { x: 0, w: 150, dir: 1 };
+    tCam = 0; tDeb = [];
+    tScore.textContent = 'Steine: 0 \u00b7 Rekord: ' + tBest;
+  }
+  function towerStartGame() {
+    towerReset();
+    tRun = true; tLast = performance.now();
+    tStart.disabled = true; tDrop.disabled = false;
+    setMsg(tMsg, 'Los geht\u2019s!', 'Tippe im richtigen Moment.');
+    tDrop.focus();
+    if (!tRaf) tRaf = requestAnimationFrame(towerLoop);
+  }
+  function towerStop() {
+    if (!tRun) return;
+    tRun = false;
+    tStart.disabled = false; tDrop.disabled = true;
+  }
+  function towerPlace() {
+    if (!tRun) { if (!tStart.disabled) towerStartGame(); return; }
+    var prev = tBlocks[tBlocks.length - 1];
+    var l = Math.max(tCur.x, prev.x), r = Math.min(tCur.x + tCur.w, prev.x + prev.w);
+    var ow = r - l;
+    var lvl = tBlocks.length;
+    if (ow <= 3) {
+      tDeb.push({ x: tCur.x, y: yTop(lvl), w: tCur.w, vy: 0, c: BRICK[lvl % BRICK.length] });
+      towerOver();
+      return;
+    }
+    var perfect = Math.abs(tCur.x - prev.x) < 5 && Math.abs(tCur.w - prev.w) < 1;
+    if (perfect) {
+      tBlocks.push({ x: prev.x, w: prev.w });
+      setMsg(tMsg, 'Perfekt!', 'Genau getroffen.');
+      var rc = tCv.getBoundingClientRect();
+      burst(rc.left + rc.width / 2, rc.top + rc.height * 0.45, 22, 5);
+    } else {
+      if (tCur.x < l) tDeb.push({ x: tCur.x, y: yTop(lvl), w: l - tCur.x, vy: 0, c: BRICK[lvl % BRICK.length] });
+      if (tCur.x + tCur.w > r) tDeb.push({ x: r, y: yTop(lvl), w: tCur.x + tCur.w - r, vy: 0, c: BRICK[lvl % BRICK.length] });
+      tBlocks.push({ x: l, w: ow });
+      setMsg(tMsg, '', 'Weiter so!');
+    }
+    var sc = tBlocks.length - 1;
+    tScore.textContent = 'Steine: ' + sc + ' \u00b7 Rekord: ' + Math.max(tBest, sc);
+    var top = tBlocks[tBlocks.length - 1];
+    if (top.w < 6) { towerOver(); return; }
+    tCur = { x: tCur.dir > 0 ? 0 : TW - top.w, w: top.w, dir: tCur.dir > 0 ? 1 : -1 };
+  }
+  function towerOver() {
+    tRun = false;
+    tStart.disabled = false; tDrop.disabled = true;
+    var sc = tBlocks.length - 1;
+    if (sc > tBest) tBest = sc;
+    var pts = Math.floor(sc / 5);
+    if (pts > 0) { addPoints(pts); burstAt(tCv, 50 + pts * 20, 8); }
+    setMsg(tMsg, 'Dein Turm ist ' + sc + (sc === 1 ? ' Stein' : ' Steine') + ' hoch!', pts > 0 ? 'Du bekommst ' + pts + (pts === 1 ? ' Zauberpunkt.' : ' Zauberpunkte.') : 'Mit fünf Steinen gibt es den ersten Zauberpunkt.');
+    tScore.textContent = 'Steine: ' + sc + ' \u00b7 Rekord: ' + tBest;
+    tStart.textContent = 'Nochmal';
+    if (!tRaf) tRaf = requestAnimationFrame(towerLoop);
+  }
+  tStart.addEventListener('click', towerStartGame);
+  tDrop.addEventListener('click', towerPlace);
+  tCv.addEventListener('click', towerPlace);
+  towerReset();
+  towerDraw();
+
+  /* ================= 5. Zauber-Elfmeter ================= */
+  var zones = Array.prototype.slice.call(document.querySelectorAll('.zone'));
+  var keeper = document.getElementById('keeper');
+  var ball = document.getElementById('ball');
+  var penMsg = document.getElementById('penMsg');
+  var penScore = document.getElementById('penScore');
+  var penNew = document.getElementById('penNew');
+  var shots = 0, goals = 0, shooting = false;
+  var BX = [23, 50, 77];
+
+  function penReset() {
+    shots = 0; goals = 0; shooting = false;
+    zones.forEach(function (z) { z.disabled = false; });
+    resetPos();
+    penScore.textContent = 'Schuss 0 von 5 \u00b7 Tore: 0';
+    setMsg(penMsg, '', 'Tippe auf eine Ecke des Tors.');
+  }
+  function resetPos() {
+    ball.style.left = '50%'; ball.style.bottom = '7%'; ball.style.transform = 'translateX(-50%) scale(1)';
+    keeper.style.left = '50%'; keeper.style.transform = 'translateX(-50%) rotate(0deg)';
+  }
+  async function shoot(z) {
+    if (shooting || shots >= 5) return;
+    shooting = true; shots++;
+    zones.forEach(function (x) { x.disabled = true; });
+    var k = Math.floor(Math.random() * 3);
+    ball.style.left = BX[z] + '%'; ball.style.bottom = '38%'; ball.style.transform = 'translateX(-50%) scale(.72)';
+    keeper.style.left = BX[k] + '%';
+    keeper.style.transform = 'translateX(-50%) rotate(' + (k === 0 ? -32 : k === 2 ? 32 : 0) + 'deg)';
+    await wait(650);
+    if (z !== k) {
+      goals++;
+      setMsg(penMsg, 'TOOOR!', 'Der Zauberer war in der falschen Ecke.');
+      burstAt(ball, 50, 8);
+    } else {
+      setMsg(penMsg, 'Gehalten!', 'Der Zauberer hat deinen Ball gefangen.');
+    }
+    penScore.textContent = 'Schuss ' + shots + ' von 5 \u00b7 Tore: ' + goals;
+    await wait(1100);
+    if (shots >= 5) {
+      var pts = Math.floor(goals / 2) + (goals === 5 ? 1 : 0);
+      addPoints(pts);
+      setMsg(penMsg, goals + ' von 5 Toren!', pts > 0 ? 'Du bekommst ' + pts + (pts === 1 ? ' Zauberpunkt.' : ' Zauberpunkte.') : 'Probier es nochmal. Ab zwei Toren gibt es Punkte.');
+      if (goals === 5) burstAt(ball, 100, 10);
+      shooting = false;
+      return;
+    }
+    resetPos();
+    zones.forEach(function (x) { x.disabled = false; });
+    shooting = false;
+  }
+  zones.forEach(function (z) { z.addEventListener('click', function () { shoot(+z.dataset.z); }); });
+  penNew.addEventListener('click', penReset);
+  penReset();
+
+  /* ================= 6.-8. Flug-Spiele (Mission, Raketen, Sternenfänger) ================= */
+  function makeFlight(mode) {
+    var cv = document.getElementById('cv-' + mode), c = cv.getContext('2d');
+    var msg = document.getElementById('msg-' + mode), sc = document.getElementById('sc-' + mode);
+    var go = document.getElementById('go-' + mode);
+    var bL = document.getElementById('l-' + mode), bR = document.getElementById('r-' + mode);
+    var panel = document.getElementById('p-' + mode);
+    var FW = 360, FH = 480;
+    var run = false, raf = 0, last = 0, best = 0, S = null, dirBtn = 0, keyDir = 0;
+    var bg = [];
+    for (var i = 0; i < 46; i++) bg.push({ x: Math.random() * FW, y: Math.random() * FH, s: 0.5 + Math.random() * 1.6, v: 20 + Math.random() * 60 });
+    var OBJ = ['Sammle 6 Sterne.', '\u00dcberlebe 20 Sekunden im Raketenhagel.', 'Bring das Geschenk zum Planeten.'];
+
+    function fresh() {
+      return { x: FW / 2, tx: null, lives: 3, inv: 0, t: 0, ents: [], spawn: 0.6, got: 0, stage: 0, stageT: 0, dist: 0, score: 0, banner: null, done: false };
+    }
+    function toX(e) { var r = cv.getBoundingClientRect(); return (e.clientX - r.left) / r.width * FW; }
+    cv.addEventListener('pointerdown', function (e) { if (run) { S.tx = toX(e); try { cv.setPointerCapture(e.pointerId); } catch (x) {} } });
+    cv.addEventListener('pointermove', function (e) { if (run && (e.pointerType === 'mouse' || e.buttons)) S.tx = toX(e); });
+    function holdBtn(b, d) {
+      b.addEventListener('pointerdown', function (e) { e.preventDefault(); dirBtn = d; if (run) S.tx = null; });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (n) { b.addEventListener(n, function () { if (dirBtn === d) dirBtn = 0; }); });
+    }
+    holdBtn(bL, -1); holdBtn(bR, 1);
+    document.addEventListener('keydown', function (e) {
+      if (!run || panel.hidden) return;
+      var k = e.key;
+      if (k === 'ArrowLeft' || k === 'a' || k === 'A') { keyDir = -1; if (S) S.tx = null; e.preventDefault(); }
+      else if (k === 'ArrowRight' || k === 'd' || k === 'D') { keyDir = 1; if (S) S.tx = null; e.preventDefault(); }
+    });
+    document.addEventListener('keyup', function (e) {
+      var k = e.key;
+      if ((keyDir < 0 && (k === 'ArrowLeft' || k === 'a' || k === 'A')) || (keyDir > 0 && (k === 'ArrowRight' || k === 'd' || k === 'D'))) keyDir = 0;
+    });
+
+    function sfx(x, y, n, pw) {
+      var r = cv.getBoundingClientRect();
+      burst(r.left + x / FW * r.width, r.top + y / FH * r.height, n, pw);
+    }
+    function spawn(kind, vy) {
+      S.ents.push({ k: kind, x: 22 + Math.random() * (FW - 44), y: -30, vy: vy, vx: 0, r: kind === 'rock' ? 11 + Math.random() * 10 : (kind === 'rocket' ? 10 : 12), rot: Math.random() * 6 });
+    }
+    function startStage(n) {
+      S.stage = n; S.ents = []; S.spawn = 0.4; S.stageT = 0; S.got = 0; S.dist = 0;
+      S.banner = { text: 'Auftrag ' + n + ' von 3', sub: OBJ[n - 1], t: 2.4 };
+      setMsg(msg, 'Auftrag ' + n + ' von 3', OBJ[n - 1]);
+      sc.textContent = 'Auftrag ' + n + ' von 3';
+    }
+    function start() {
+      S = fresh(); run = true; last = performance.now();
+      go.disabled = true;
+      if (mode === 'mission') startStage(1);
+      else if (mode === 'rocket') setMsg(msg, 'Los!', 'Weich den Raketen aus.');
+      else setMsg(msg, 'Los!', 'Fang die Sterne.');
+      cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
+    }
+    function stop() {
+      if (!run) return;
+      run = false; cancelAnimationFrame(raf); go.disabled = false; dirBtn = 0; keyDir = 0;
+    }
+    extraStops.push(stop);
+
+    function finish(win) {
+      draw();
+      run = false; cancelAnimationFrame(raf); go.disabled = false; dirBtn = 0; keyDir = 0;
+      go.textContent = 'Nochmal';
+      if (mode === 'mission') {
+        if (win) {
+          addPoints(3);
+          setMsg(msg, 'Mission geschafft!', 'Das Geschenk ist angekommen. Alle drei Auftr\u00e4ge erledigt. Du bekommst 3 Zauberpunkte extra.');
+          sfx(FW / 2, 200, 120, 10);
+        } else {
+          setMsg(msg, 'Mission nicht geschafft.', 'Du bist bei Auftrag ' + S.stage + ' gescheitert. Probier es nochmal.');
+        }
+      } else if (mode === 'rocket') {
+        var t = Math.floor(S.t); if (t > best) best = t;
+        var pts = Math.floor(t / 8) + (t >= 40 ? 1 : 0);
+        addPoints(pts);
+        setMsg(msg, 'Du hast ' + t + ' Sekunden durchgehalten!', pts > 0 ? 'Du bekommst ' + pts + (pts === 1 ? ' Zauberpunkt.' : ' Zauberpunkte.') : 'Ab 8 Sekunden gibt es Punkte.');
+        sc.textContent = 'Zeit: ' + t + ' s \u00b7 Rekord: ' + best + ' s';
+      } else {
+        var g = S.score; if (g > best) best = g;
+        var pc = Math.floor(g / 8) + (g >= 30 ? 1 : 0);
+        addPoints(pc);
+        setMsg(msg, 'Du hast ' + g + ' Sterne gesammelt!', pc > 0 ? 'Du bekommst ' + pc + (pc === 1 ? ' Zauberpunkt.' : ' Zauberpunkte.') : 'Ab 8 Sternen gibt es Punkte.');
+        sc.textContent = 'Sterne: ' + g + ' \u00b7 Rekord: ' + best;
+      }
+    }
+
+    function obstacle(speedBase, rocketShare) {
+      var kind = Math.random() < rocketShare ? 'rocket' : 'rock';
+      spawn(kind, speedBase + Math.random() * 50 + (kind === 'rock' ? -30 : 0));
+    }
+    function hurt(e) {
+      S.lives--; S.inv = 1.3;
+      sfx(S.x, 420, 24, 7);
+      e.dead = true;
+      if (S.lives <= 0) { S.over = true; }
+    }
+
+    function update(dt) {
+      var spd = 270;
+      if (S.tx !== null) { S.x += (S.tx - S.x) * Math.min(1, dt * 12); }
+      var d = dirBtn || keyDir; if (d) { S.x += d * spd * dt; S.tx = null; }
+      S.x = Math.max(20, Math.min(FW - 20, S.x));
+      if (S.inv > 0) S.inv -= dt;
+      for (var i = 0; i < bg.length; i++) { bg[i].y += bg[i].v * dt * (S.stage === 3 ? 4 : 1); if (bg[i].y > FH) { bg[i].y = -4; bg[i].x = Math.random() * FW; } }
+      if (S.banner) { S.banner.t -= dt; if (S.banner.t <= 0) S.banner = null; return; }
+
+      var catchMode = mode === 'catch';
+      S.t += dt; S.stageT += dt; S.spawn -= dt;
+
+      if (mode === 'rocket') {
+        if (S.spawn <= 0) { S.spawn = Math.max(0.3, 0.95 - S.t * 0.011); obstacle(140 + Math.min(150, S.t * 3), 0.6); }
+        S.score = Math.floor(S.t);
+        sc.textContent = 'Zeit: ' + S.score + ' s \u00b7 Rekord: ' + best + ' s';
+      } else if (catchMode) {
+        if (S.spawn <= 0) {
+          S.spawn = 0.5;
+          var q = Math.random(), kind = q < 0.62 ? 'star' : (q < 0.8 ? 'coal' : (q < 0.9 ? 'gem' : 'star'));
+          spawn(kind, 130 + Math.random() * 60 + S.t * 3);
+        }
+        if (S.t >= 30) { finish(); return; }
+        sc.textContent = 'Sterne: ' + S.score + ' \u00b7 Zeit: ' + Math.max(0, Math.ceil(30 - S.t)) + ' s';
+      } else {
+        if (S.stage === 1) {
+          if (S.spawn <= 0) { S.spawn = 0.62; if (Math.random() < 0.65) spawn('star', 120 + Math.random() * 40); else obstacle(120, 0.2); }
+        } else if (S.stage === 2) {
+          if (S.spawn <= 0) { S.spawn = Math.max(0.34, 0.8 - S.stageT * 0.02); obstacle(170 + S.stageT * 4, 0.6); }
+          sc.textContent = 'Auftrag 2 von 3 \u00b7 noch ' + Math.max(0, Math.ceil(20 - S.stageT)) + ' s';
+          if (S.stageT >= 20) { addPoints(1); startStage(3); return; }
+        } else {
+          if (S.spawn <= 0) { S.spawn = 0.38; obstacle(230, 0.65); }
+          S.dist += 5.4 * dt;
+          sc.textContent = 'Auftrag 3 von 3 \u00b7 Weg: ' + Math.min(100, Math.floor(S.dist)) + ' %';
+          if (S.dist >= 100) { finish(true); return; }
+        }
+      }
+
+      for (var j = S.ents.length - 1; j >= 0; j--) {
+        var e = S.ents[j];
+        e.y += e.vy * dt; e.rot += dt;
+        if (e.k === 'rocket') {
+          var h = mode === 'rocket' ? Math.min(70, S.t * 2.2) : (S.stage === 2 || S.stage === 3 ? 40 : 0);
+          if (h) { e.vx += (S.x > e.x ? 1 : -1) * h * dt * 3; e.vx = Math.max(-h, Math.min(h, e.vx)); }
+          e.x += e.vx * dt;
+        }
+        if (e.y > FH + 40) { S.ents.splice(j, 1); continue; }
+        var dx = e.x - S.x, dy = e.y - 420;
+        if (catchMode) {
+          if (e.y > 404 && e.y < 446 && Math.abs(dx) < 34) {
+            if (e.k === 'star') { S.score += 1; sfx(S.x, 410, 6, 4); }
+            else if (e.k === 'gem') { S.score += 3; sfx(S.x, 410, 14, 6); }
+            else { S.score = Math.max(0, S.score - 2); }
+            S.ents.splice(j, 1);
+          }
+        } else if (e.k === 'star') {
+          if (dx * dx + dy * dy < (e.r + 16) * (e.r + 16)) {
+            S.got++; sfx(e.x, e.y, 8, 5); S.ents.splice(j, 1);
+            sc.textContent = 'Auftrag 1 von 3 \u00b7 Sterne: ' + S.got + ' von 6';
+            if (S.got >= 6) { addPoints(1); startStage(2); return; }
+          }
+        } else if (S.inv <= 0 && dx * dx + dy * dy < (e.r + 11) * (e.r + 11)) {
+          hurt(e);
+          S.ents.splice(j, 1);
+          if (S.over) { finish(false); return; }
+        }
+      }
+      if (mode === 'rocket' && S.over) { finish(); }
+    }
+
+    function star5(x, y, r, col) {
+      c.fillStyle = col; c.beginPath();
+      for (var i = 0; i < 10; i++) { var a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+      c.closePath(); c.fill();
+    }
+    function rocket(x, y, sc2, body, nose, flip) {
+      c.save(); c.translate(x, y); if (flip) c.rotate(Math.PI); c.scale(sc2, sc2);
+      c.fillStyle = '#FF9A3D'; c.beginPath(); c.moveTo(-5, 16); c.lineTo(0, 26 + Math.random() * 9); c.lineTo(5, 16); c.fill();
+      c.fillStyle = nose;
+      c.beginPath(); c.moveTo(-8, 4); c.lineTo(-16, 20); c.lineTo(-6, 16); c.fill();
+      c.beginPath(); c.moveTo(8, 4); c.lineTo(16, 20); c.lineTo(6, 16); c.fill();
+      c.fillStyle = body; c.beginPath(); c.moveTo(0, -22); c.quadraticCurveTo(11, -8, 8, 16); c.lineTo(-8, 16); c.quadraticCurveTo(-11, -8, 0, -22); c.fill();
+      c.fillStyle = nose; c.beginPath(); c.moveTo(0, -22); c.quadraticCurveTo(6, -15, 7, -11); c.lineTo(-7, -11); c.quadraticCurveTo(-6, -15, 0, -22); c.fill();
+      c.fillStyle = '#2BE3D0'; c.beginPath(); c.arc(0, 0, 3.8, 0, 6.3); c.fill();
+      c.restore();
+    }
+    function sleigh(x, y) {
+      c.save(); c.translate(x, y);
+      c.fillStyle = '#FFC857'; c.fillRect(-30, 18, 60, 4);
+      c.beginPath(); c.arc(-30, 14, 6, 0, 6.3); c.fill();
+      c.fillStyle = '#E63946'; c.beginPath(); c.moveTo(-26, -2); c.lineTo(26, -2); c.lineTo(22, 18); c.lineTo(-22, 18); c.closePath(); c.fill();
+      c.fillStyle = '#FFC857'; c.fillRect(-26, 3, 52, 3);
+      c.fillStyle = '#2FA66A'; c.beginPath(); c.arc(-8, -6, 9, Math.PI, 0); c.fill();
+      c.fillStyle = '#F4F8FF'; c.fillRect(-4, -8, 3, 10);
+      c.restore();
+    }
+    function rock(e) {
+      c.save(); c.translate(e.x, e.y); c.rotate(e.rot * 0.5);
+      c.fillStyle = '#7F8BB8'; c.beginPath(); c.arc(0, 0, e.r, 0, 6.3); c.fill();
+      c.fillStyle = '#5E6A98'; c.beginPath(); c.arc(-e.r * 0.3, -e.r * 0.2, e.r * 0.28, 0, 6.3); c.fill();
+      c.beginPath(); c.arc(e.r * 0.35, e.r * 0.3, e.r * 0.2, 0, 6.3); c.fill();
+      c.restore();
+    }
+    function draw() {
+      var g = c.createLinearGradient(0, 0, 0, FH); g.addColorStop(0, '#050B24'); g.addColorStop(0.7, '#0B2A66'); g.addColorStop(1, '#0A4A58');
+      c.fillStyle = g; c.fillRect(0, 0, FW, FH);
+      c.fillStyle = '#F4F8FF';
+      for (var i = 0; i < bg.length; i++) { c.globalAlpha = 0.4 + bg[i].s * 0.3; c.fillRect(bg[i].x, bg[i].y, bg[i].s, bg[i].s * (S && S.stage === 3 ? 6 : 1)); }
+      c.globalAlpha = 1;
+      if (!S) return;
+      for (var j = 0; j < S.ents.length; j++) {
+        var e = S.ents[j];
+        if (e.k === 'rock') rock(e);
+        else if (e.k === 'rocket') rocket(e.x, e.y, 0.8, '#E63946', '#FFC857', true);
+        else if (e.k === 'star') star5(e.x, e.y, 13, '#FFC857');
+        else if (e.k === 'gem') { c.fillStyle = '#2BE3D0'; c.beginPath(); c.moveTo(e.x, e.y - 13); c.lineTo(e.x + 10, e.y); c.lineTo(e.x, e.y + 13); c.lineTo(e.x - 10, e.y); c.closePath(); c.fill(); }
+        else { c.fillStyle = '#3A3A52'; c.beginPath(); c.arc(e.x, e.y, 10, 0, 6.3); c.fill(); c.strokeStyle = '#E63946'; c.lineWidth = 2; c.stroke(); }
+      }
+      if (mode === 'catch') sleigh(S.x, 420);
+      else if (S.inv <= 0 || Math.floor(S.inv * 10) % 2) rocket(S.x, 420, 1, '#F4F8FF', '#E63946', false);
+      c.font = 'bold 20px sans-serif'; c.textBaseline = 'top'; c.textAlign = 'left';
+      if (mode !== 'catch') { c.fillStyle = '#E63946'; for (var h = 0; h < S.lives; h++) c.fillText('\u2665', 10 + h * 22, 8); }
+      if (mode === 'mission' && S.stage === 3) {
+        c.fillStyle = 'rgba(244,248,255,.2)'; c.fillRect(110, 14, 160, 8);
+        c.fillStyle = '#FFC857'; c.fillRect(110, 14, 160 * Math.min(1, S.dist / 100), 8);
+        c.fillStyle = '#FF7B3D'; c.beginPath(); c.arc(284, 18, 9, 0, 6.3); c.fill();
+      }
+      if (S.banner) {
+        c.fillStyle = 'rgba(5,11,36,.82)'; c.fillRect(20, 170, 320, 120);
+        c.strokeStyle = '#2BE3D0'; c.lineWidth = 2; c.strokeRect(20, 170, 320, 120);
+        c.textAlign = 'center'; c.fillStyle = '#FFC857'; c.font = 'bold 26px sans-serif'; c.fillText(S.banner.text, FW / 2, 192);
+        c.fillStyle = '#F4F8FF'; c.font = '17px sans-serif';
+        var words = S.banner.sub.split(' '), line = '', y = 232;
+        for (var w = 0; w < words.length; w++) {
+          var test = line ? line + ' ' + words[w] : words[w];
+          if (c.measureText(test).width > 290 && line) { c.fillText(line, FW / 2, y); y += 24; line = words[w]; } else line = test;
+        }
+        c.fillText(line, FW / 2, y);
+      }
+    }
+    function frame(now) {
+      if (!run) return;
+      var dt = Math.min(0.05, (now - last) / 1000); last = now;
+      update(dt);
+      if (run) { draw(); raf = requestAnimationFrame(frame); }
+    }
+    go.addEventListener('click', function () { go.textContent = 'Start'; if (mode === 'mission') go.textContent = 'Mission starten'; start(); });
+    draw();
+  }
+  makeFlight('mission'); makeFlight('rocket'); makeFlight('catch');
+
+  /* ================= 9. Sternenjagd ================= */
+  var wCells = [], wBox = document.getElementById('cells');
+  var wMsg = document.getElementById('msg-whack'), wSc = document.getElementById('sc-whack'), wGo = document.getElementById('go-whack');
+  var STAR_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l3.1 6.6 7.2.9-5.3 5 1.4 7.2L12 17.6 5.6 21.2 7 14l-5.3-5 7.2-.9z" fill="#FFC857"/></svg>';
+  var COAL_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#3A3A52" stroke="#E63946" stroke-width="2.4"/></svg>';
+  for (var wi = 0; wi < 9; wi++) {
+    var wb = document.createElement('button'); wb.type = 'button'; wb.className = 'cell'; wb.setAttribute('aria-label', 'Feld ' + (wi + 1)); wb.dataset.i = wi;
+    wb.innerHTML = STAR_SVG; wBox.appendChild(wb); wCells.push(wb);
+  }
+  var wRun = false, wScore = 0, wTime = 30, wBest = 0, wOn = -1, wTO = 0, wIV = 0, wBad = false;
+  function wClear() { clearTimeout(wTO); if (wOn >= 0) { wCells[wOn].classList.remove('on', 'bad'); wCells[wOn].innerHTML = STAR_SVG; wOn = -1; } }
+  function wNext() {
+    if (!wRun) return;
+    wClear();
+    var i; do { i = Math.floor(Math.random() * 9); } while (i === wOn);
+    wBad = Math.random() < 0.22;
+    wOn = i; var cell = wCells[i];
+    cell.innerHTML = wBad ? COAL_SVG : STAR_SVG;
+    cell.classList.add('on'); if (wBad) cell.classList.add('bad');
+    wTO = setTimeout(wNext, Math.max(480, 1050 - wScore * 22));
+  }
+  function wRender() { wSc.textContent = 'Sterne: ' + wScore + ' \u00b7 Zeit: ' + Math.max(0, Math.ceil(wTime)) + ' s \u00b7 Rekord: ' + wBest; }
+  function wStop() { if (!wRun) return; wRun = false; clearInterval(wIV); wClear(); wGo.disabled = false; }
+  extraStops.push(wStop);
+  wCells.forEach(function (cell, i) {
+    cell.addEventListener('click', function () {
+      if (!wRun || i !== wOn) return;
+      var wasBad = wBad;
+      if (wasBad) { wScore = Math.max(0, wScore - 2); } else { wScore++; burstAt(cell, 8, 4); }
+      wRender(); wNext();
+    });
+  });
+  wGo.addEventListener('click', function () {
+    wScore = 0; wTime = 30; wRun = true; wGo.disabled = true;
+    setMsg(wMsg, 'Los!', 'Tipp auf die Sterne.');
+    wRender(); wNext();
+    clearInterval(wIV);
+    wIV = setInterval(function () {
+      wTime -= 0.25; wRender();
+      if (wTime <= 0) {
+        var sc3 = wScore; wStop(); if (sc3 > wBest) wBest = sc3; wRender();
+        var pts = Math.floor(sc3 / 8) + (sc3 >= 25 ? 1 : 0);
+        addPoints(pts);
+        setMsg(wMsg, sc3 + ' Sterne gefangen!', pts > 0 ? 'Du bekommst ' + pts + (pts === 1 ? ' Zauberpunkt.' : ' Zauberpunkte.') : 'Ab 8 Sternen gibt es Punkte.');
+        wGo.textContent = 'Nochmal';
+      }
+    }, 250);
+  });
+
+  /* ================= 10. Startcode ================= */
+  var cPads = Array.prototype.slice.call(document.querySelectorAll('#pads .pad'));
+  var cMsg = document.getElementById('msg-code'), cSc = document.getElementById('sc-code'), cGo = document.getElementById('go-code');
+  var cSeq = [], cPos = 0, cTok = 0, cBest = 0, cInput = false;
+  function cLight(i, ms) {
+    cPads[i].classList.add('lit');
+    return wait(ms).then(function () { cPads[i].classList.remove('lit'); });
+  }
+  function cSet(on) { cInput = on; cPads.forEach(function (b) { b.disabled = !on; }); }
+  function cStop() { cTok++; cSet(false); cPads.forEach(function (b) { b.classList.remove('lit'); }); cGo.disabled = false; }
+  extraStops.push(cStop);
+  async function cPlay(tok) {
+    cSet(false); cPos = 0;
+    setMsg(cMsg, 'Schau genau hin!', 'Runde ' + cSeq.length);
+    cSc.textContent = 'Runde: ' + cSeq.length + ' \u00b7 Rekord: ' + cBest;
+    await wait(700);
+    for (var i = 0; i < cSeq.length; i++) {
+      if (tok !== cTok) return;
+      await cLight(cSeq[i], Math.max(260, 520 - cSeq.length * 12));
+      await wait(180);
+    }
+    if (tok !== cTok) return;
+    setMsg(cMsg, 'Du bist dran!', 'Tipp die Folge nach.');
+    cSet(true);
+  }
+  cGo.addEventListener('click', function () {
+    cTok++; cSeq = [Math.floor(Math.random() * 4)]; cGo.disabled = true; cGo.textContent = 'Start';
+    cPlay(cTok);
+  });
+  cPads.forEach(function (b) {
+    b.addEventListener('click', async function () {
+      if (!cInput) return;
+      var i = +b.dataset.c, tok = cTok;
+      if (i !== cSeq[cPos]) {
+        cSet(false);
+        var reached = cSeq.length - 1; if (reached > cBest) cBest = reached;
+        var pts = Math.floor(reached / 2);
+        addPoints(pts);
+        setMsg(cMsg, 'Falscher Code!', 'Du hast ' + reached + (reached === 1 ? ' Runde' : ' Runden') + ' geschafft.' + (pts > 0 ? ' Du bekommst ' + pts + (pts === 1 ? ' Zauberpunkt.' : ' Zauberpunkte.') : ' Ab 2 Runden gibt es Punkte.'));
+        cSc.textContent = 'Runde: ' + reached + ' \u00b7 Rekord: ' + cBest;
+        cGo.disabled = false; cGo.textContent = 'Nochmal';
+        return;
+      }
+      cInput = false;
+      await cLight(i, 220);
+      if (tok !== cTok) return;
+      cInput = true;
+      cPos++;
+      if (cPos >= cSeq.length) {
+        cSet(false);
+        if (cSeq.length >= 12) {
+          cBest = 12; addPoints(8); burstAt(b, 100, 10);
+          setMsg(cMsg, 'Raketenstart!', 'Du hast den ganzen Code geknackt. Du bekommst 8 Zauberpunkte.');
+          cSc.textContent = 'Runde: 12 \u00b7 Rekord: 12'; cGo.disabled = false; cGo.textContent = 'Nochmal';
+          return;
+        }
+        cSeq.push(Math.floor(Math.random() * 4));
+        await wait(500);
+        if (tok === cTok) cPlay(tok);
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>
